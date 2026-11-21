@@ -1,29 +1,32 @@
-/* Tokens de cor, fonte e espaçamento, e a base global da página. Valores vêm do design system em design-system/segundo-cerebro/. */
+/* Tokens de cor, fonte e espaçamento, e a base global da página. A fonte de verdade das decisões é o DESIGN.md na raiz do projeto. */
 /*
- * Tokens: nomes e base vêm do design system gerado pela skill ui-ux-pro-max
- * (design-system/segundo-cerebro/MASTER.md). A skill gerou só a versão clara;
- * os valores escuros abaixo foram derivados da mesma paleta (teal + laranja de ação),
- * com contraste de texto acima de 4.5:1.
+ * Paleta: cinza neutro escuro, sem matiz (sem azul, roxo ou âmbar), com acento em cinza claro. A estrutura da tela vem do nexo-dashboard.html do GPT; só as cores mudaram.
+ * Todo texto passa de 4.5:1 sobre as superfícies. Mudou um valor aqui, atualize o DESIGN.md.
  */
 :root {
   color-scheme: dark;
 
-  --color-background: #0f1517;
-  --color-card: #141c1f;
-  --color-muted: #1a2427;
-  --color-border: #223035;
-  --color-foreground: #e4eef0;
-  --color-card-foreground: #e4eef0;
-  --color-muted-foreground: #8ea2a8;
+  --color-background: #0e0e0f;
+  --color-card: #161617;
+  --color-muted: #1e1e20;
+  --color-border: #272729;
+  --color-foreground: #f2f2f3;
+  --color-card-foreground: #f2f2f3;
+  --color-muted-foreground: #9b9ba0;
+  --color-subtle: #6f6f75;
 
-  --color-primary: #2dd4bf;
-  --color-on-primary: #042f2e;
-  --color-accent: #fb923c;
-  --color-on-accent: #1c0f02;
-  --color-destructive: #f87171;
-  --color-ring: #2dd4bf;
+  --color-primary: #d9d9dd;
+  --color-primary-hover: #ececef;
+  --color-on-primary: #121213;
+  --color-primary-soft: rgba(255, 255, 255, 0.08);
+  --color-accent: #d9d9dd;
+  --color-on-accent: #121213;
+  --color-success: #c4c4c9;
+  --color-destructive: #e8837a;
+  --color-ring: #d9d9dd;
 
-  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-titulo: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --space-xs: 4px;
   --space-sm: 8px;

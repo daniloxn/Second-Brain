@@ -1,46 +1,31 @@
 // Tela de configurações: uma busca no topo filtra as opções pelo título e pelas palavras-chave.
-// Hoje reúne o provedor do agente e os atalhos globais.
+// Reúne o cofre (atualizar, trocar, mostrar pastas), o provedor do agente e os atalhos globais.
 
 import { useEffect, useState } from "react";
-import { definirProvedorDoAgente } from "../agente/chamadasAgente";
+import { PROVEDORES_DO_AGENTE, useProvedorDoAgente } from "../agente/useProvedorDoAgente";
+import { CabecalhoDaPagina } from "../navegacao/CabecalhoDaPagina";
 import { CampoDeAtalho } from "./CampoDeAtalho";
 import { atalhosDoApp, definirAtalho } from "./chamadasConfiguracoes";
 import type { AcaoDeAtalho, AtalhosDoApp } from "./contratoConfiguracoes";
 import { opcaoCombinaComABusca } from "./regrasDeConfiguracao";
 
-/** Provedores que aparecem na escolha. Mesmos identificadores do backend (`PROVEDORES_DISPONIVEIS`). */
-const PROVEDORES = [
-  { id: "opencode", nome: "OpenCode" },
-  { id: "codex", nome: "Codex" },
-  { id: "claude", nome: "Claude Code" },
-  { id: "antigravity", nome: "Antigravity" },
-  { id: "ollama", nome: "Ollama local (somente conversa)" },
-];
+interface Props {
+  caminhoDoCofre: string;
+  arvoreVisivel: boolean;
+  aoAlternarArvore: () => void;
+  aoAtualizar: () => void;
+  aoTrocarCofre: () => void;
+}
 
-/** Chave do localStorage com o provedor escolhido. A tela do agente e a ilha leem a mesma chave. */
-const CHAVE_DO_PROVEDOR = "segundo-cerebro-provedor";
-
-export function TelaDeConfiguracoes() {
+export function TelaDeConfiguracoes({ caminhoDoCofre, arvoreVisivel, aoAlternarArvore, aoAtualizar, aoTrocarCofre }: Props) {
   const [termo, setTermo] = useState("");
   const [atalhos, setAtalhos] = useState<AtalhosDoApp | null>(null);
-  const [provedor, setProvedor] = useState(() => window.localStorage.getItem(CHAVE_DO_PROVEDOR) ?? "opencode");
+  const { idDoProvedor: provedor, erroDoProvedor, escolherProvedor } = useProvedorDoAgente();
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
     atalhosDoApp().then(setAtalhos).catch((falha) => setErro(String(falha)));
   }, []);
-
-  /** Troca o provedor para os próximos pedidos e guarda a escolha, como a ilha faz. */
-  async function escolherProvedor(id: string) {
-    setErro(null);
-    try {
-      await definirProvedorDoAgente(id);
-      window.localStorage.setItem(CHAVE_DO_PROVEDOR, id);
-      setProvedor(id);
-    } catch (falha) {
-      setErro(String(falha));
-    }
-  }
 
   /** Troca uma combinação de atalho. Quando o backend recusa, a exceção sobe para o campo mostrar. */
   async function trocarAtalho(acao: AcaoDeAtalho, combinacao: string) {
@@ -49,12 +34,36 @@ export function TelaDeConfiguracoes() {
 
   const opcoes = [
     {
+      id: "cofre",
+      titulo: "Cofre",
+      palavrasChave: "cofre pasta trocar atualizar recarregar caminho",
+      controle: (
+        <>
+          <span className="suave configuracoes-caminho" title={caminhoDoCofre}>{caminhoDoCofre}</span>
+          <div className="configuracoes-botoes">
+            <button type="button" className="botao" onClick={aoAtualizar}>Atualizar dados</button>
+            <button type="button" className="botao" onClick={aoTrocarCofre}>Trocar cofre</button>
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "arvore-de-pastas",
+      titulo: "Árvore de pastas",
+      palavrasChave: "pastas arvore explorador arquivos lateral mostrar ocultar",
+      controle: (
+        <button type="button" className="botao configuracoes-botao-unico" aria-pressed={arvoreVisivel} onClick={aoAlternarArvore}>
+          {arvoreVisivel ? "Ocultar árvore de pastas" : "Mostrar árvore de pastas"}
+        </button>
+      ),
+    },
+    {
       id: "provedor-do-agente",
       titulo: "Provedor do agente",
       palavrasChave: "codex claude code opencode ollama modelo ia conversa",
       controle: (
         <select aria-label="Provedor do agente" value={provedor} onChange={(evento) => void escolherProvedor(evento.target.value)}>
-          {PROVEDORES.map((item) => <option key={item.id} value={item.id}>{item.nome}</option>)}
+          {PROVEDORES_DO_AGENTE.map((item) => <option key={item.id} value={item.id}>{item.nome}</option>)}
         </select>
       ),
     },
@@ -78,7 +87,8 @@ export function TelaDeConfiguracoes() {
   const opcoesVisiveis = opcoes.filter((opcao) => opcaoCombinaComABusca(`${opcao.titulo} ${opcao.palavrasChave}`, termo));
 
   return (
-    <section className="configuracoes" aria-label="Configurações">
+    <section className="pagina configuracoes" aria-label="Configurações">
+      <CabecalhoDaPagina rotulo="Do seu jeito" titulo="Configurações" descricao="Cofre, agente e atalhos do teclado." />
       <label className="configuracoes-busca">
         <span className="sr-only">Buscar nas configurações</span>
         <input
@@ -88,7 +98,7 @@ export function TelaDeConfiguracoes() {
           onChange={(evento) => setTermo(evento.target.value)}
         />
       </label>
-      {erro && <p role="alert" className="erro">{erro}</p>}
+      {(erro ?? erroDoProvedor) && <p role="alert" className="erro">{erro ?? erroDoProvedor}</p>}
       {opcoesVisiveis.length === 0 ? (
         <p className="suave">Nenhuma configuração encontrada para "{termo}".</p>
       ) : (

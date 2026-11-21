@@ -117,9 +117,11 @@ export function criarCenaDoGrafo(recipiente: HTMLElement, grafo: GrafoDoCofre, o
   function desenharQuadro() {
     idDoQuadro = requestAnimationFrame(desenharQuadro);
     const agora = performance.now();
-    if (!pausado) tempoDaAnimacao += (agora - instanteDoQuadroAnterior) / 1000;
+    // A órbita e o desenho avançam pelo mesmo tempo, inclusive em telas de 120 Hz.
+    const segundosDoQuadro = Math.min((agora - instanteDoQuadroAnterior) / 1000, 0.05);
+    if (!pausado) tempoDaAnimacao += segundosDoQuadro;
     instanteDoQuadroAnterior = agora;
-    controles.update();
+    controles.update(segundosDoQuadro);
     desenho.animar(tempoDaAnimacao, camera);
     renderizador.render(cena, camera);
     renderizadorDeRotulos.render(cena, camera);

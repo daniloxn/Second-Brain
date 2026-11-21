@@ -1,20 +1,6 @@
 /* Lista de notas e formulário de nova nota. */
 /* ---------- Notas: lista ---------- */
 
-.lista-notas {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  max-width: 760px;
-}
-
-.linha-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-}
-
 .form-nova-nota {
   display: flex;
   flex-direction: column;
@@ -30,52 +16,153 @@
   gap: var(--space-sm);
 }
 
-.itens-notas {
+.grade-de-notas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 
-.item-nota {
+.cartao-de-nota {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 118px;
+  padding: 15px 16px;
+  font: inherit;
+  color: var(--color-foreground);
+  text-align: left;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  cursor: pointer;
+  transition: border-color var(--dur-rapido), transform var(--dur-rapido);
+}
+
+.cartao-de-nota:hover {
+  border-color: #46464a;
+  transform: translateY(-1px);
+}
+
+.cartao-de-nota-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-subtle);
+}
+
+.cartao-de-nota-titulo {
+  font-family: var(--font-titulo);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.cartao-de-nota-caminho {
+  margin-top: auto;
+  font-size: 10.5px;
+  color: var(--color-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notas-colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  align-items: start;
+}
+
+.notas-lateral {
+  display: grid;
+  gap: 12px;
+}
+
+.colecao-linha {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 9px 0;
   font: inherit;
-  color: var(--color-foreground);
+  font-size: 11.5px;
+  color: #c4c4c9;
   text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   cursor: pointer;
-  transition: background-color var(--dur-rapido), border-color var(--dur-rapido);
 }
 
-.item-nota:hover {
-  background: var(--color-muted);
-  border-color: var(--color-border);
+.colecao-linha:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
-.item-nota .nome {
-  font-weight: 500;
+.colecao-linha:hover {
+  color: #fff;
 }
 
-.item-nota .caminho {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--color-muted-foreground);
+.colecao-simbolo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: #bcbcc1;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+}
+
+.colecao-nome {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 45%;
 }
 
-.item-nota svg {
-  color: var(--color-muted-foreground);
-  flex-shrink: 0;
+.colecao-quantidade {
+  color: var(--color-subtle);
 }
 
+.relembrar-nota {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.relembrar-nota small {
+  font-size: 10px;
+  color: var(--color-subtle);
+}
+
+.relembrar-nota strong {
+  font-family: var(--font-titulo);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.relembrar-nota span {
+  font-size: 11px;
+  color: #b4b4b9;
+}
+
+@media (max-width: 1000px) {
+  .notas-colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

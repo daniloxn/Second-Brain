@@ -3,13 +3,34 @@
 
 @media (max-width: 760px) {
   .app {
-    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-columns: 70px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .trilho {
+  /* Em tela estreita a barra lateral vira só ícones; o nome continua no aria-label e no title. */
+  .barra-lateral {
     grid-row: 1 / span 2;
     grid-column: 1;
+    padding: 22px 10px;
+  }
+
+  .barra-lateral-marca,
+  .barra-lateral-espaco,
+  .barra-lateral-titulo,
+  .barra-lateral-nome,
+  .barra-lateral-agente,
+  .barra-lateral-perfil-texto {
+    display: none;
+  }
+
+  .barra-lateral-item {
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .barra-lateral-perfil {
+    justify-content: center;
+    padding: 12px 0 0;
   }
 
   .explorador {

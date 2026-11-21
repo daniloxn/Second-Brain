@@ -52,6 +52,10 @@ pub trait ProvedorAgente {
     /// Configuração isolada por execução para restringir permissões do CLI, quando necessário.
     fn configuracao_de_execucao(&self, _modo: ModoDeExecucao) -> Option<&'static str> { None }
 
+    /// Argumentos extras que ligam a aprovação de edições pela ilha. Só o Claude Code os tem; os outros
+    /// provedores seguem com permissões fixas. `comando_do_gancho` é o comando que o CLI chama antes de editar.
+    fn argumentos_de_aprovacao(&self, _comando_do_gancho: &str, _modo: ModoDeExecucao) -> Vec<String> { Vec::new() }
+
     /// Texto da resposta a partir da saída do programa. Erro se a saída não for uma resposta válida.
     fn ler_resposta(&self, saida: &str) -> Result<String, String>;
 }

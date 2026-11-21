@@ -1,7 +1,5 @@
 # Segundo Cérebro
 
-<!-- impeccable:product-schema 1 -->
-
 ## Platform
 
 web

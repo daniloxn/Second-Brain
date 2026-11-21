@@ -7,16 +7,16 @@
 
 .tela-grafo {
   /* Fundo do espaÃ§o: quase preto, com manchas de luz quente no centro e frias nos cantos. */
-  --grafo-fundo: #04060a;
+  --grafo-fundo: #060607;
   --grafo-vidro: color-mix(in srgb, var(--color-background) 72%, transparent);
 
   position: relative;
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 60% 45% at 50% 52%, rgba(255, 170, 90, 0.1), transparent 70%),
-    radial-gradient(circle at 18% 22%, rgba(110, 130, 255, 0.08), transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(200, 110, 255, 0.06), transparent 45%),
+    radial-gradient(ellipse 60% 45% at 50% 52%, rgba(255, 255, 255, 0.05), transparent 70%),
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.03), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(255, 255, 255, 0.025), transparent 45%),
     var(--grafo-fundo);
 }
 
@@ -126,9 +126,21 @@
 }
 
 .grafo-resumo h2 {
-  font-size: 20px;
+  margin: 8px 0 6px;
+  font-family: var(--font-titulo);
+  font-size: 26px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
+}
+
+.grafo-resumo-numeros {
+  display: flex;
+  gap: 14px;
+}
+
+.grafo-resumo-numeros b {
+  color: var(--color-foreground);
+  font-weight: 600;
 }
 
 .grafo-resumo p {

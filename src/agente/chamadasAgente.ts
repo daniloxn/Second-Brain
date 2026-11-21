@@ -2,7 +2,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { AquecimentoDoAgente, EstadoDoProvedor, FalaParaOAgente, ModoDeExecucao, RegistroDoAgente } from "./contratoAgente";
+import type { AquecimentoDoAgente, DecisaoDeAprovacao, PedidoDeAprovacao, EstadoDoProvedor, FalaParaOAgente, ModoDeExecucao, RegistroDoAgente } from "./contratoAgente";
 
 /** Nome do evento que o backend emite a cada mudança do aquecimento. Mantém igual ao Rust. */
 const NOME_DO_EVENTO_DE_AQUECIMENTO = "agente-aquecimento";
@@ -34,6 +34,14 @@ export const ouvirRespostaParcialDoAgente = (aoReceber: (trecho: { idDaRodada: s
 /** Escuta cada passo do agente (ferramenta usada). Devolve a função que cancela a escuta. */
 export const ouvirPassoDoAgente = (aoReceber: (passo: { idDaRodada: string; texto: string }) => void) =>
   listen<{ idDaRodada: string; texto: string }>(NOME_DO_EVENTO_DE_PASSO, (evento) => aoReceber(evento.payload));
+
+/** Escuta cada edição que espera aprovação (só o Claude Code pergunta). Devolve a função que cancela a escuta. */
+export const ouvirAprovacaoDoAgente = (aoReceber: (pedido: PedidoDeAprovacao) => void) =>
+  listen<PedidoDeAprovacao>("agente-aprovacao", (evento) => aoReceber(evento.payload));
+
+/** Responde a uma edição que esperava aprovação. */
+export const responderAprovacaoDoAgente = (idDoPedido: string, decisao: DecisaoDeAprovacao) =>
+  invoke<void>("responder_aprovacao_do_agente", { idDoPedido, decisao });
 
 /** Envia o pedido junto ao identificador usado para filtrar eventos. `planoAprovado` vai só na rodada de execução do plano. */
 export const enviarPedidoAoAgente = (

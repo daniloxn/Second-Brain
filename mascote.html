@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Prévia do desenho procedural do mascote, independente da interface do app. -->
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mascote do Segundo Cérebro</title>
+<style>
+  html { color-scheme: dark; background: #0e0e0f; }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; }
+  canvas { display: block; width: min(640px, 100vw, 140svh); height: auto; }
+</style>
+<canvas width="1200" height="840" role="img"
+  aria-label="Mascote planetário que vira uma estrela prateada em repouso.">
+  Mascote planetário do Segundo Cérebro.
+</canvas>
+<script type="module">
+  import { iniciarMascote } from "./src/ilha/desenhoDoMascote.ts";
+  iniciarMascote(document.querySelector("canvas"), { repousoAposMs: 4500 });
+</script>
+</html>

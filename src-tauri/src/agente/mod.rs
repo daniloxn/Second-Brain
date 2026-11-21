@@ -2,6 +2,7 @@
 //! com a pasta do cofre como área de trabalho, e registro de tudo o que ele muda.
 //! Este arquivo só declara as partes. Cada uma cuida de uma coisa.
 
+pub mod aprovacao;
 pub mod aquecimento;
 mod antigravity;
 mod aviso;

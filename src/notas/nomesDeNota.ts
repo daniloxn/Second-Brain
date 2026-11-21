@@ -32,3 +32,12 @@ export function acharNotaPeloNome(notas: NotaIndice[], nomeProcurado: string): N
   const nomeEmMinusculas = nomeProcurado.toLowerCase();
   return notas.find((nota) => nota.nome.toLowerCase() === nomeEmMinusculas);
 }
+
+/**
+ * Pasta de uma nota para agrupar na lista: o último trecho antes do arquivo, relativo ao cofre.
+ * Ex.: `notas/anotacoes/ideia.md` vira `anotacoes`. Nota na raiz do cofre vira `raiz`.
+ */
+export function pastaDaNota(caminhoDaNota: string, pastaDoCofre: string): string {
+  const trechos = caminhoRelativoAoCofre(caminhoDaNota, pastaDoCofre).split(/[\/]/);
+  return trechos.length > 1 ? trechos[trechos.length - 2] : "raiz";
+}

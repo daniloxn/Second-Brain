@@ -47,7 +47,7 @@ fn executar_acao(app: &AppHandle, acao: AcaoDeAtalho) {
             let _ = crate::ilha::abrir_chat_na_ilha(app.clone(), None);
         }
         AcaoDeAtalho::AbrirJanelaPrincipal => {
-            let _ = crate::ilha::abrir_janela_principal(app.clone());
+            let _ = crate::ilha::abrir_janela_principal(app.clone(), None);
         }
     }
 }

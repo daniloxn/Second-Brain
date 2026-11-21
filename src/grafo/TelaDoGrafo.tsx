@@ -35,10 +35,12 @@ export function TelaDoGrafo({ aoAbrirNota }: Props) {
       <QuadroDoGrafo grafo={grafo} visao={visao} aoAbrirNota={aoAbrirNota} />
 
       <div className="grafo-resumo">
-        <h2>Seu universo</h2>
-        <p>
-          {totais.nos === 1 ? "1 estrela" : `${totais.nos} estrelas`} · {totais.ligacoes === 1 ? "1 ligação" : `${totais.ligacoes} ligações`} ·{" "}
-          {constelacoes.length === 1 ? "1 constelação" : `${constelacoes.length} constelações`}
+        <div className="pagina-rotulo">Um universo de ideias</div>
+        <h2>Grafo do conhecimento</h2>
+        <p className="grafo-resumo-numeros">
+          <span><b>{totais.nos}</b> {totais.nos === 1 ? "ponto" : "pontos"}</span>
+          <span><b>{totais.ligacoes}</b> {totais.ligacoes === 1 ? "conexão" : "conexões"}</span>
+          <span><b>{constelacoes.length}</b> {constelacoes.length === 1 ? "constelação" : "constelações"}</span>
         </p>
       </div>
 

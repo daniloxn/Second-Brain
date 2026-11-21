@@ -26,7 +26,7 @@ const NEBULOSAS = [
 ];
 
 /** Cores de luz das estrelas de fundo: brancas, azuladas e amareladas. */
-const CORES_DAS_ESTRELAS_DE_FUNDO = ["#ffffff", "#cfdcff", "#fff2cf", "#ffe0c0"];
+const CORES_DAS_ESTRELAS_DE_FUNDO = ["#ffffff", "#e4e4e8", "#cfcfd4", "#f2f2f3"];
 
 /** Gerador Mulberry32: devolve uma função que dá números entre 0 e 1 sempre na mesma ordem para a mesma semente. */
 function criarSorteioComSemente(semente: number): () => number {

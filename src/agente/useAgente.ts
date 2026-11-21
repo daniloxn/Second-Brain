@@ -2,8 +2,8 @@
 // de enviar pedido, aprovar plano e desfazer. Guarda a conversa só na memória da tela; o histórico vem do log.
 
 import { useEffect, useRef, useState } from "react";
-import { aquecerAgente, definirProvedorDoAgente, desfazerAcaoDoAgente, enviarPedidoAoAgente, listarHistoricoDoAgente, ouvirPassoDoAgente, ouvirRespostaParcialDoAgente } from "./chamadasAgente";
-import type { EstadoDoProvedor, FalaParaOAgente, ModoDeExecucao, RegistroDoAgente } from "./contratoAgente";
+import { aquecerAgente, definirProvedorDoAgente, desfazerAcaoDoAgente, enviarPedidoAoAgente, listarHistoricoDoAgente, ouvirAprovacaoDoAgente, ouvirPassoDoAgente, ouvirRespostaParcialDoAgente, responderAprovacaoDoAgente } from "./chamadasAgente";
+import type { DecisaoDeAprovacao, EstadoDoProvedor, PedidoDeAprovacao, FalaParaOAgente, ModoDeExecucao, RegistroDoAgente } from "./contratoAgente";
 import { useAquecimentoDoAgente } from "./useAquecimentoDoAgente";
 
 /** Uma fala da conversa: o que o usuário pediu, a resposta do agente ou um erro. */
@@ -25,6 +25,7 @@ export function useAgente() {
   const [enviando, setEnviando] = useState(false);
   const [respostaParcial, setRespostaParcial] = useState("");
   const [passos, setPassos] = useState<string[]>([]);
+  const [aprovacoesPendentes, setAprovacoesPendentes] = useState<PedidoDeAprovacao[]>([]);
   const [modoDoPedido, setModoDoPedido] = useState<ModoDeExecucao>("executar");
   const [mensagemDeErro, setMensagemDeErro] = useState<string | null>(null);
   const { aquecimento, tentarDeNovo: tentarDeNovoAquecimento } = useAquecimentoDoAgente();
@@ -120,6 +121,11 @@ export function useAgente() {
           setPassos((anteriores) => [...anteriores, passo.texto]);
         }
       }));
+      pararDeOuvir.push(await ouvirAprovacaoDoAgente((pedidoDeAprovacao) => {
+        if (pedidoDeAprovacao.idDaRodada === idDaRodada) {
+          setAprovacoesPendentes((anteriores) => [...anteriores, pedidoDeAprovacao]);
+        }
+      }));
       const registro = await enviarPedidoAoAgente(pedido, conversaAnterior, idDaRodada, modo, planoAprovado);
       acrescentarMensagem("agente", registro.resposta, registro);
     } catch (erro) {
@@ -128,8 +134,19 @@ export function useAgente() {
       pararDeOuvir.forEach((parar) => parar());
       setRespostaParcial("");
       setPassos([]);
+      setAprovacoesPendentes([]);
       setEnviando(false);
       await recarregarHistorico();
+    }
+  }
+
+  /** Responde a uma edição pendente. O card some na hora; se o backend recusar, a mensagem de erro explica. */
+  async function responderAprovacao(idDoPedido: string, decisao: DecisaoDeAprovacao) {
+    setAprovacoesPendentes((anteriores) => anteriores.filter((pedido) => pedido.idDoPedido !== idDoPedido));
+    try {
+      await responderAprovacaoDoAgente(idDoPedido, decisao);
+    } catch (erro) {
+      setMensagemDeErro(String(erro));
     }
   }
 
@@ -159,6 +176,8 @@ export function useAgente() {
     enviando,
     respostaParcial,
     passos,
+    aprovacoesPendentes,
+    responderAprovacao,
     modoDoPedido,
     definirModoDoPedido: setModoDoPedido,
     mensagemDeErro,

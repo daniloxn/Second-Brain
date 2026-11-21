@@ -4,10 +4,11 @@ import { useState, type FormEvent } from "react";
 
 interface Props {
   aoCriar: (nome: string) => Promise<void>;
+  aoCancelar: () => void;
 }
 
 /** Valida que o nome não está vazio antes de pedir a criação ao backend. */
-export function FormularioNovoProjeto({ aoCriar }: Props) {
+export function FormularioNovoProjeto({ aoCriar, aoCancelar }: Props) {
   const [nomeDigitado, setNomeDigitado] = useState("");
   const [mensagemDeErro, setMensagemDeErro] = useState<string | null>(null);
   const [estaCriando, setEstaCriando] = useState(false);
@@ -30,11 +31,18 @@ export function FormularioNovoProjeto({ aoCriar }: Props) {
 
   return (
     <form className="form-novo-projeto" onSubmit={enviarFormulario}>
-      <label className="campo-rotulado">
-        <span>Novo projeto</span>
-        <input className="campo" value={nomeDigitado} maxLength={100} placeholder="Ex.: painel de produção" onChange={(evento) => setNomeDigitado(evento.target.value)} />
-      </label>
-      <button className="botao botao-primario" type="submit" disabled={estaCriando || !nomeDigitado.trim()}>Criar projeto</button>
+      <input
+        autoFocus
+        className="campo"
+        value={nomeDigitado}
+        maxLength={100}
+        placeholder="Nome do projeto, ex.: painel de produção"
+        aria-label="Nome do projeto"
+        onChange={(evento) => setNomeDigitado(evento.target.value)}
+        onKeyDown={(evento) => evento.key === "Escape" && aoCancelar()}
+      />
+      <button className="botao-acao" type="submit" disabled={estaCriando || !nomeDigitado.trim()}>Criar projeto</button>
+      <button className="botao-secundario" type="button" onClick={aoCancelar}>Cancelar</button>
       {mensagemDeErro && <p role="alert" className="erro">{mensagemDeErro}</p>}
     </form>
   );

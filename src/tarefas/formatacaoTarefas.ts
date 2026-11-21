@@ -68,3 +68,39 @@ export function agruparPorSituacao(tarefas: TarefaDoContrato[]): GrupoDeTarefas[
     tarefas: tarefas.filter((tarefa) => tarefa.situacao === situacao),
   })).filter((grupo) => grupo.tarefas.length > 0);
 }
+
+/** Filtros da lista de tarefas. */
+export type FiltroDeTarefas = "todas" | "hoje" | "proximas" | "concluidas";
+
+/** Diz se a tarefa entra no filtro escolhido, pela situação que o backend calculou. */
+export function tarefaCombinaComOFiltro(tarefa: TarefaDoContrato, filtro: FiltroDeTarefas): boolean {
+  if (filtro === "todas") return true;
+  if (filtro === "hoje") return tarefa.situacao === "hoje" || tarefa.situacao === "atrasada";
+  if (filtro === "proximas") return tarefa.situacao === "proxima" || tarefa.situacao === "sem_prazo";
+  return tarefa.situacao === "concluida";
+}
+
+/** Diz se o termo digitado aparece no título, na descrição ou nas tags (sem diferenciar maiúsculas). */
+export function tarefaCombinaComABusca(tarefa: TarefaDoContrato, termoDigitado: string): boolean {
+  const termo = termoDigitado.trim().toLowerCase();
+  if (!termo) return true;
+  return `${tarefa.titulo} ${tarefa.descricao} ${tarefa.tags.join(" ")}`.toLowerCase().includes(termo);
+}
+
+/** Tarefas pendentes com prazo, da mais próxima para a mais distante, no máximo `limite`. */
+export function proximosPrazos(tarefas: TarefaDoContrato[], limite: number): TarefaDoContrato[] {
+  return tarefas
+    .filter((tarefa) => tarefa.prazo && (tarefa.status === "aberta" || tarefa.status === "fazendo"))
+    .sort((a, b) => (a.prazo ?? "").localeCompare(b.prazo ?? ""))
+    .slice(0, limite);
+}
+
+/** Quantas tarefas pendentes há em cada tag, da tag com mais tarefas para a com menos. */
+export function contagemPendentesPorTag(tarefas: TarefaDoContrato[]): Array<{ tag: string; quantidade: number }> {
+  const contagem = new Map<string, number>();
+  for (const tarefa of tarefas) {
+    if (tarefa.status !== "aberta" && tarefa.status !== "fazendo") continue;
+    for (const tag of tarefa.tags) contagem.set(tag, (contagem.get(tag) ?? 0) + 1);
+  }
+  return [...contagem.entries()].map(([tag, quantidade]) => ({ tag, quantidade })).sort((a, b) => b.quantidade - a.quantidade);
+}

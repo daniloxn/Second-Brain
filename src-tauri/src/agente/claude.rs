@@ -2,6 +2,7 @@
 //! Usa `stream-json`: cada linha é um evento. Mensagens do assistente trazem texto e passos,
 //! e o evento `result` no fim traz a resposta final.
 
+use super::aprovacao::configuracao_do_gancho;
 use super::contrato::ModoDeExecucao;
 use super::passos::rotulo_do_passo;
 use super::provedor::ProvedorAgente;
@@ -37,6 +38,14 @@ impl ProvedorAgente for AdaptadorClaude {
         }
         argumentos.extend(["--max-turns".into(), "8".into(), "--add-dir".into(), pasta_do_cofre.into()]);
         argumentos
+    }
+
+    /// Só a rodada de execução edita, então só ela passa pelo gancho de aprovação.
+    fn argumentos_de_aprovacao(&self, comando_do_gancho: &str, modo: ModoDeExecucao) -> Vec<String> {
+        if modo != ModoDeExecucao::Executar {
+            return Vec::new();
+        }
+        vec!["--settings".into(), configuracao_do_gancho(comando_do_gancho)]
     }
 
     /// O Claude Code pesquisa na web com `WebSearch` e `WebFetch`, liberadas só no modo `Consultar`.
@@ -131,6 +140,14 @@ mod testes {
     fn erro_do_evento_result_vira_falha() {
         let saida = r#"{"type":"result","is_error":true,"result":"Limite de uso atingido"}"#;
         assert_eq!(AdaptadorClaude.ler_resposta(saida), Err("Limite de uso atingido".into()));
+    }
+
+    #[test]
+    fn aprovacao_so_entra_na_rodada_de_execucao() {
+        let executar = AdaptadorClaude.argumentos_de_aprovacao("gancho", ModoDeExecucao::Executar);
+        assert_eq!(executar[0], "--settings");
+        assert!(AdaptadorClaude.argumentos_de_aprovacao("gancho", ModoDeExecucao::Planejar).is_empty());
+        assert!(AdaptadorClaude.argumentos_de_aprovacao("gancho", ModoDeExecucao::Consultar).is_empty());
     }
 
     #[test]

@@ -43,7 +43,7 @@ export function criarDesenhoDasOrbitas(volume: VolumeDaGalaxia): PecaDoDesenho {
   const geometriaDoCirculo = new BufferGeometry();
   geometriaDoCirculo.setAttribute("position", new BufferAttribute(pontosDoCirculo(), 3));
   const materialDosCirculos = new LineBasicMaterial({
-    color: 0xb8c8e8,
+    color: 0xb8b8bd,
     transparent: true,
     opacity: OPACIDADE_DOS_CIRCULOS,
     blending: AdditiveBlending,

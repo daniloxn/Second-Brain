@@ -89,6 +89,11 @@ pub fn executar_provedor(
     if provedor.prompt_como_argumento() {
         argumentos.push(format!("{}{prompt}", provedor.prefixo_do_argumento_do_prompt()));
     }
+    // Com uma sessão de aprovação aberta, o provedor liga o gancho e o gancho acha a pasta de troca pela variável.
+    let sessao_de_aprovacao = super::aprovacao::sessao_ativa();
+    if let Some((_, comando_do_gancho)) = &sessao_de_aprovacao {
+        argumentos.extend(provedor.argumentos_de_aprovacao(comando_do_gancho, modo));
+    }
     // Resolve o binário nativo do OpenCode antes de passar o prompt como argumento.
     let executavel = resolver_executavel(provedor.comando())?;
     let mut processo = Command::new(executavel);
@@ -101,6 +106,9 @@ pub fn executar_provedor(
         processo.stdin(Stdio::null());
     } else {
         processo.stdin(Stdio::piped());
+    }
+    if let Some((pasta_de_troca, _)) = &sessao_de_aprovacao {
+        processo.env(super::aprovacao::VARIAVEL_DA_PASTA, pasta_de_troca);
     }
     if let Some(configuracao) = provedor.configuracao_de_execucao(modo) {
         processo.env("OPENCODE_CONFIG_CONTENT", configuracao);

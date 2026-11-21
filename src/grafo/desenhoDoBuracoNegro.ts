@@ -53,12 +53,12 @@ const SHADER_DE_FRAGMENTO_DO_DISCO = /* glsl */ `
     float faixas = 0.75 + 0.25 * sin(angulo * 4.0 - tempo * 0.8 + raio * 0.35);
     float ladoMaisBrilhante = 0.55 + 0.45 * cos(angulo - 0.6);
     float intensidade = pow(1.0 - posicaoNaFaixa, 1.6) * faixas * ladoMaisBrilhante;
-    vec3 cor = mix(vec3(1.0, 0.93, 0.75), vec3(1.0, 0.55, 0.18), posicaoNaFaixa);
+    vec3 cor = mix(vec3(0.97, 0.97, 0.98), vec3(0.58, 0.58, 0.62), posicaoNaFaixa);
     gl_FragColor = vec4(cor * intensidade * 1.6, intensidade);
   }
 `;
 
-/** Anel fino com borda suave, na cor do ouro. */
+/** Anel fino com borda suave, em cinza claro. */
 const SHADER_DE_FRAGMENTO_DO_ANEL = /* glsl */ `
   uniform float raioDoCentroDoAnel;
   uniform float metadeDaLarguraDoAnel;
@@ -66,7 +66,7 @@ const SHADER_DE_FRAGMENTO_DO_ANEL = /* glsl */ `
   void main() {
     float proximidade = 1.0 - abs(length(posicaoNoPlano) - raioDoCentroDoAnel) / metadeDaLarguraDoAnel;
     float intensidade = pow(clamp(proximidade, 0.0, 1.0), 2.0);
-    gl_FragColor = vec4(vec3(1.0, 0.88, 0.6) * intensidade * 1.4, intensidade);
+    gl_FragColor = vec4(vec3(0.94, 0.94, 0.96) * intensidade * 1.4, intensidade);
   }
 `;
 
@@ -106,7 +106,7 @@ export function criarDesenhoDoBuracoNegro(volume: VolumeDaGalaxia): PecaDoDesenh
   });
   const anelDeLuz = new Mesh(geometriaDoAnel, materialDoAnel);
 
-  const texturaDoHalo = criarTexturaDeBrilhoRadial("rgba(255, 190, 110, 1)", 0.02);
+  const texturaDoHalo = criarTexturaDeBrilhoRadial("rgba(235, 235, 240, 1)", 0.02);
   const materialDoHalo = new SpriteMaterial({
     map: texturaDoHalo,
     transparent: true,

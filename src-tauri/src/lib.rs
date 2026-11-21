@@ -17,6 +17,8 @@ mod resumo;
 mod segredos;
 mod tarefas;
 
+pub use agente::aprovacao::{rodar_gancho as rodar_gancho_de_aprovacao, ARGUMENTO_DO_GANCHO as ARGUMENTO_DO_GANCHO_DE_APROVACAO};
+
 /// Inicia a janela do app, registra os comandos e o agendador de avisos.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -47,13 +49,13 @@ pub fn run() {
                 if janela.label() == "main" {
                     let _ = janela.hide();
                 } else {
-                    let _ = ilha::dimensionar_ilha(janela.app_handle().clone(), false);
                     let _ = tauri::Emitter::emit(janela, "ilha-recolher", ());
                 }
             }
         })
         .invoke_handler(tauri::generate_handler![
             ilha::dimensionar_ilha,
+            ilha::recortar_quadro_da_ilha,
             ilha::abrir_chat_na_ilha,
             ilha::abrir_janela_principal,
             ilha::encerrar_aplicativo,
@@ -87,6 +89,7 @@ pub fn run() {
             agente::comandos::enviar_pedido_ao_agente,
             agente::comandos::listar_historico_do_agente,
             agente::comandos::desfazer_acao_do_agente,
+            agente::aprovacao::responder_aprovacao_do_agente,
             agente::comandos::estado_do_aquecimento,
             agente::comandos::aquecer_agente,
             atalhos::comandos::atalhos_do_app,

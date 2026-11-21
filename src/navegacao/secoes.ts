@@ -2,10 +2,10 @@
 // ou se ainda mostra um aviso de que chega numa fase futura.
 
 import type { LucideIcon } from "lucide-react";
-import { Bot, Brain, CheckSquare, Folder, FolderGit2, FileText, KeyRound, Settings2, BarChart3 } from "lucide-react";
+import { Bot, Brain, CheckSquare, FolderGit2, FileText, KeyRound, LayoutDashboard, Settings2, BarChart3 } from "lucide-react";
 
 /** Identificador de cada seção. Usado para decidir o que mostrar na área principal. */
-export type IdDaSecao = "arquivos" | "notas" | "tarefas" | "grafo" | "segredos" | "agente" | "projetos" | "configuracoes" | "resumo";
+export type IdDaSecao = "visaogeral" |"notas" | "tarefas" | "grafo" | "segredos" | "agente" | "projetos" | "configuracoes" | "resumo";
 
 export interface SecaoDoMenu {
   id: IdDaSecao;
@@ -18,11 +18,11 @@ export interface SecaoDoMenu {
 }
 
 /** Seção aberta quando o app inicia. */
-export const SECAO_INICIAL: IdDaSecao = "arquivos";
+export const SECAO_INICIAL: IdDaSecao = "visaogeral";
 
 /** Todas as seções, na ordem do menu lateral. */
 export const SECOES_DO_MENU: SecaoDoMenu[] = [
-  { id: "arquivos", titulo: "Arquivos", icone: Folder, faseDeEntrega: null, descricaoDoAviso: "" },
+  { id: "visaogeral", titulo: "Visão geral", icone: LayoutDashboard, faseDeEntrega: null, descricaoDoAviso: "" },
   { id: "notas", titulo: "Notas", icone: FileText, faseDeEntrega: null, descricaoDoAviso: "" },
   { id: "tarefas", titulo: "Tarefas", icone: CheckSquare, faseDeEntrega: null, descricaoDoAviso: "" },
   { id: "grafo", titulo: "Grafo", icone: Brain, faseDeEntrega: null, descricaoDoAviso: "" },

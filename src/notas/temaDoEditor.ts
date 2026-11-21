@@ -42,7 +42,7 @@ export const aparenciaDoEditor = EditorView.theme({
   ".cm-line": { padding: "0" },
   ".cm-activeLine": { backgroundColor: "transparent" },
   ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection": {
-    backgroundColor: "rgba(45, 212, 191, 0.22)",
+    backgroundColor: "rgba(255, 255, 255, 0.16)",
   },
   ".cm-gutters": { display: "none" },
 });

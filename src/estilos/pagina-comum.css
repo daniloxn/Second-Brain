@@ -1,0 +1,276 @@
+/* Peças comuns a todas as páginas: cabeçalho, botão de ação, filtros, painéis e cartões de número. */
+
+.pagina {
+  max-width: 1352px;
+  margin: 0 auto;
+}
+
+/* ---------- Cabeçalho da página ---------- */
+
+.pagina-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.pagina-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.pagina-rotulo::before {
+  content: "";
+  width: 17px;
+  height: 1px;
+  background: var(--color-muted-foreground);
+}
+
+.pagina-intro h2 {
+  margin: 9px 0 7px;
+  font-family: var(--font-titulo);
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.pagina-intro p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-muted-foreground);
+}
+
+.pagina-acao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.botao-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color var(--dur-rapido);
+}
+
+.botao-acao:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.botao-acao:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.botao-secundario {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  font: inherit;
+  font-size: 11px;
+  color: #c9c9ce;
+  background: transparent;
+  border: 1px solid #333336;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.botao-secundario:hover {
+  color: #fff;
+  border-color: #55555a;
+}
+
+.etiqueta-neutra {
+  padding: 3px 7px;
+  font-size: 10px;
+  color: #bdbdc2;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 5px;
+}
+
+/* ---------- Filtros ---------- */
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 16px;
+}
+
+.filtro {
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 11px;
+  color: #8f8f96;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.filtro span {
+  margin-left: 3px;
+  color: var(--color-subtle);
+}
+
+.filtro:hover {
+  color: #ddd;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.filtro[aria-pressed="true"] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.filtros-busca {
+  width: 200px;
+  margin-left: auto;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--color-foreground);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  outline: 0;
+}
+
+.filtros-busca:focus {
+  border-color: #55555a;
+}
+
+/* ---------- Painéis ---------- */
+
+.painel {
+  padding: 17px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+}
+
+.painel-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 1px 11px;
+}
+
+.painel-topo h2,
+.painel-topo h3 {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.painel-link {
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  color: #b4b4b9;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.painel-link:hover {
+  color: #fff;
+}
+
+.painel-vazio {
+  margin: 0;
+  padding: 6px 1px 8px;
+  max-width: 46ch;
+  font-size: 12px;
+  color: var(--color-muted-foreground);
+}
+
+/* ---------- Cartões de número ---------- */
+
+.resumo-numeros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.numero {
+  padding: 14px 15px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+}
+
+.numero-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--color-muted-foreground);
+}
+
+.numero-icone {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: #bcbcc1;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+}
+
+.numero-valor {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font-titulo);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.numero-total {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-subtle);
+}
+
+.numero-nota {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--color-subtle);
+}
+
+@media (max-width: 700px) {
+  .resumo-numeros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pagina-intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

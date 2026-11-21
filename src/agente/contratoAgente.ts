@@ -45,6 +45,18 @@ export interface EstadoDoProvedor {
   instalado: boolean;
 }
 
+/** Edição que o agente quer fazer e espera resposta. Espelha `PedidoDeAprovacao` no Rust. */
+export interface PedidoDeAprovacao {
+  idDaRodada: string;
+  idDoPedido: string;
+  ferramenta: string;
+  /** Frase curta do que será feito, ex.: "Editar notas/ideias.md". */
+  resumo: string;
+}
+
+/** Resposta do usuário: `sempre` libera essa ferramenta até o fim da rodada. */
+export type DecisaoDeAprovacao = "permitir" | "negar" | "sempre";
+
 /** Etapa do aquecimento: a saudação feita ao abrir o app. */
 export type SituacaoDoAquecimento = "aguardando" | "aquecendo" | "pronto" | "falhou" | "naoInstalado";
 

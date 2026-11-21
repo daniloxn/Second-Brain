@@ -7,7 +7,7 @@
   margin: 0 var(--space-lg) var(--space-md);
   padding: 12px 14px;
   background: var(--color-card);
-  border: 1px solid rgba(251, 146, 60, 0.5);
+  border: 1px solid rgba(232, 131, 122, 0.5);
   border-radius: var(--radius-md);
   font-size: 14px;
 }

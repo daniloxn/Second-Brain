@@ -4,14 +4,14 @@
 import { Color } from "three";
 import type { NoDoGrafo } from "./contratoGrafo";
 
-/** Cor das tarefas: laranja vivo, parecido com o --color-accent do app. */
-const COR_DAS_TAREFAS = "#ff8a3d";
+/** Cor das tarefas: branco puro, o tom mais claro da paleta neutra. */
+const COR_DAS_TAREFAS = "#ffffff";
 
 /** Cor da luz que une as estrelas e dos pontos sem pasta conhecida. */
-export const COR_DA_LUZ_DAS_LIGACOES = "#9db4d6";
+export const COR_DA_LUZ_DAS_LIGACOES = "#b4b4ba";
 
-/** Cores de luz de estrela, em ordem: dourada, azul, violeta, turquesa, rosa, creme, verde-limão. */
-const CORES_DAS_CONSTELACOES = ["#ffd9a0", "#a9c7ff", "#d6b8ff", "#9ff0d8", "#ff9fb2", "#fff1c9", "#d2f59a"];
+/** Tons de cinza de cada constelação, do mais claro ao mais escuro. A paleta do app é neutra, então só o brilho muda. */
+const CORES_DAS_CONSTELACOES = ["#f2f2f3", "#c9c9ce", "#a0a0a6", "#e0e0e3", "#8a8a90", "#d4d4d8", "#b4b4ba"];
 
 /** Diâmetro mínimo de uma estrela e quanto ele cresce com a raiz do número de conexões. */
 const TAMANHO_MINIMO_DA_ESTRELA = 5;

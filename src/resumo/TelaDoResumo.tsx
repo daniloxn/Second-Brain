@@ -2,6 +2,9 @@
 // Os números vêm prontos do backend. O tempo é do agente, não do usuário.
 
 import { useEffect, useState } from "react";
+import { Bot, CheckSquare, Clock, FilePlus, FilePen, ListPlus, MessageSquare } from "lucide-react";
+import { CabecalhoDaPagina } from "../navegacao/CabecalhoDaPagina";
+import { CartoesDeNumero, type CartaoDeNumero } from "../navegacao/CartoesDeNumero";
 import { resumoDaSemana } from "./chamadasResumo";
 import type { ResumoDaSemana } from "./contratoResumo";
 import { formatarTempoDoAgente, periodoDaSemana } from "./regrasDoResumo";
@@ -17,33 +20,28 @@ export function TelaDoResumo() {
   if (erro) return <p role="alert" className="erro">{erro}</p>;
   if (!resumo) return <p className="suave">Calculando a semana…</p>;
 
-  const indicadores = [
-    { rotulo: "Pedidos ao agente", valor: String(resumo.pedidosDoAgente) },
-    { rotulo: "Tempo do agente", valor: formatarTempoDoAgente(resumo.tempoDoAgenteEmMs) },
-    { rotulo: "Linhas alteradas pelo agente", valor: String(resumo.linhasAlteradasPeloAgente) },
-    { rotulo: "Notas criadas pelo agente", valor: String(resumo.notasCriadasPeloAgente) },
-    { rotulo: "Notas alteradas pelo agente", valor: String(resumo.notasAlteradasPeloAgente) },
-    { rotulo: "Tarefas criadas pelo agente", valor: String(resumo.tarefasCriadasPeloAgente) },
-    { rotulo: "Tarefas concluídas", valor: String(resumo.tarefasConcluidas) },
+  const cartoes: CartaoDeNumero[] = [
+    { rotulo: "Pedidos ao agente", valor: resumo.pedidosDoAgente, nota: "nos últimos sete dias", icone: MessageSquare },
+    { rotulo: "Tempo do agente", valor: formatarTempoDoAgente(resumo.tempoDoAgenteEmMs), nota: `${resumo.pedidosComTempoMedido} de ${resumo.pedidosDoAgente} pedidos com tempo medido`, icone: Clock },
+    { rotulo: "Linhas alteradas", valor: resumo.linhasAlteradasPeloAgente, nota: "pelo agente", icone: Bot },
+    { rotulo: "Notas criadas", valor: resumo.notasCriadasPeloAgente, nota: "pelo agente", icone: FilePlus },
+    { rotulo: "Notas alteradas", valor: resumo.notasAlteradasPeloAgente, nota: "pelo agente", icone: FilePen },
+    { rotulo: "Tarefas criadas", valor: resumo.tarefasCriadasPeloAgente, nota: "pelo agente", icone: ListPlus },
+    { rotulo: "Tarefas concluídas", valor: resumo.tarefasConcluidas, nota: "por você ou pelo agente", icone: CheckSquare },
   ];
 
   return (
-    <section className="resumo-semanal" aria-label="Resumo da semana">
-      <h2>Últimos sete dias</h2>
-      <p className="suave">{periodoDaSemana(resumo.inicio, resumo.fim)}</p>
-      <ul className="resumo-semanal-indicadores">
-        {indicadores.map((indicador) => (
-          <li key={indicador.rotulo}>
-            <span className="resumo-semanal-valor">{indicador.valor}</span>
-            <span className="suave">{indicador.rotulo}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="suave">
-        O tempo soma só as rodadas do agente com medição; pedidos anteriores à medição ficam de fora
-        ({resumo.pedidosComTempoMedido} de {resumo.pedidosDoAgente} com tempo). Isso mede o trabalho do agente, não o seu.
-        Tarefas concluídas antes desta versão não têm data e não entram.
+    <div className="pagina">
+      <CabecalhoDaPagina
+        rotulo="O que aconteceu"
+        titulo="Resumo da semana"
+        descricao={`Últimos sete dias, de ${periodoDaSemana(resumo.inicio, resumo.fim)}.`}
+      />
+      <CartoesDeNumero cartoes={cartoes} />
+      <p className="suave pequeno resumo-rodape">
+        O tempo soma só as rodadas do agente com medição; pedidos anteriores à medição ficam de fora. Isso mede o trabalho do
+        agente, não o seu. Tarefas concluídas antes desta versão não têm data e não entram.
       </p>
-    </section>
+    </div>
   );
 }

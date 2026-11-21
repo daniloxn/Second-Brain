@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { clear, readText, writeSecret } from "@tauri-apps/plugin-clipboard-manager";
 import { apagarSegredo, copiarSenhaDoSegredo, criarCofreDeSegredos, criarSegredo, existeCofreDeSegredos, listarSegredos } from "./chamadasSegredos";
 import type { NovoSegredo, ResumoDeSegredo } from "./contratoSegredos";
+import { Lock, LockOpen, ShieldCheck } from "lucide-react";
+import { CabecalhoDaPagina } from "../navegacao/CabecalhoDaPagina";
 import { FormularioNovoSegredo } from "./FormularioNovoSegredo";
-import { ItemDeSegredo } from "./ItemDeSegredo";
+import { ListaEDetalheDeSegredos } from "./ListaEDetalheDeSegredos";
 
 const TEMPO_DE_LIMPEZA_DA_AREA_DE_TRANSFERENCIA = 30_000;
 
@@ -123,13 +125,31 @@ export function TelaDeSegredos() {
 
   return (
     <div className="tela-segredos">
-      <header className="topo-segredos">
-        <div>
-          <h2 className="rotulo">Cofre de segredos</h2>
-          <p className="suave">As credenciais ficam criptografadas e separadas dos arquivos Markdown.</p>
-        </div>
-        {estaDesbloqueado && <button type="button" className="botao" onClick={bloquearCofre}>Bloquear cofre</button>}
-      </header>
+      <CabecalhoDaPagina
+        rotulo="Acesso protegido"
+        titulo="Segredos"
+        descricao="As credenciais ficam criptografadas e separadas dos arquivos Markdown."
+        acao={
+          estaDesbloqueado && (
+            <>
+              <button type="button" className="botao-secundario" onClick={bloquearCofre}>
+                <Lock size={13} aria-hidden="true" /> Bloquear cofre
+              </button>
+              {!estaCriandoSegredo && (
+                <button type="button" className="botao-acao" onClick={() => setEstaCriandoSegredo(true)}>Novo segredo</button>
+              )}
+            </>
+          )
+        }
+      />
+
+      <section className="faixa-de-seguranca">
+        {estaDesbloqueado ? <LockOpen size={17} aria-hidden="true" /> : <ShieldCheck size={17} aria-hidden="true" />}
+        <span>
+          <strong>{estaDesbloqueado ? "Cofre desbloqueado" : cofreConfigurado ? "Cofre bloqueado" : "Cofre ainda não criado"}</strong>
+          <small>Criptografia AES-GCM com chave derivada da senha mestra (Argon2id). A senha nunca é salva.</small>
+        </span>
+      </section>
 
       {!cofreConfigurado && (
         <form className="form-segredo" onSubmit={criarCofre}>
@@ -137,7 +157,7 @@ export function TelaDeSegredos() {
           <p className="suave">A senha mestra não é salva. Se esquecê-la, não será possível recuperar os segredos.</p>
           <label className="campo-rotulado"><span>Senha mestra (exatamente 6 caracteres)</span><input className="campo" type="password" autoComplete="new-password" maxLength={12} required value={senhaDigitada} onChange={(evento) => setSenhaDigitada([...evento.target.value].slice(0, 6).join(""))} /></label>
           <label className="campo-rotulado"><span>Confirme a senha mestra</span><input className="campo" type="password" autoComplete="new-password" maxLength={12} required value={confirmacaoDaSenha} onChange={(evento) => setConfirmacaoDaSenha([...evento.target.value].slice(0, 6).join(""))} /></label>
-          <button type="submit" className="botao botao-primario">Criar cofre criptografado</button>
+          <button type="submit" className="botao-acao">Criar cofre criptografado</button>
         </form>
       )}
 
@@ -145,21 +165,14 @@ export function TelaDeSegredos() {
         <form className="form-segredo" onSubmit={desbloquear}>
           <h3>Desbloquear</h3>
           <label className="campo-rotulado"><span>Senha mestra</span><input className="campo" type="password" autoComplete="current-password" required autoFocus value={senhaDigitada} onChange={(evento) => setSenhaDigitada(evento.target.value)} /></label>
-          <button type="submit" className="botao botao-primario">Desbloquear cofre</button>
+          <button type="submit" className="botao-acao">Desbloquear cofre</button>
         </form>
       )}
 
       {estaDesbloqueado && (
         <>
-          <div className="linha-topo">
-            <h3 className="rotulo">{segredos.length === 1 ? "1 segredo" : `${segredos.length} segredos`}</h3>
-            {!estaCriandoSegredo && <button type="button" className="botao botao-primario" onClick={() => setEstaCriandoSegredo(true)}>Novo segredo</button>}
-          </div>
           {estaCriandoSegredo && <FormularioNovoSegredo aoSalvar={salvarNovoSegredo} aoCancelar={() => setEstaCriandoSegredo(false)} />}
-          {segredos.length === 0 && !estaCriandoSegredo && <p className="suave">Ainda não há credenciais salvas neste cofre.</p>}
-          <div className="lista-segredos">
-            {segredos.map((segredo) => <ItemDeSegredo key={segredo.id} segredo={segredo} aoCopiar={confirmarCopia} aoApagar={confirmarExclusao} />)}
-          </div>
+          <ListaEDetalheDeSegredos segredos={segredos} aoCopiar={confirmarCopia} aoApagar={confirmarExclusao} />
         </>
       )}
 

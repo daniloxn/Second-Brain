@@ -2,10 +2,10 @@
 // A lógica de cada funcionalidade fica nas pastas dela; aqui só se decide o que mostrar.
 
 import { lazy, Suspense, useEffect, useState } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useCofreAberto } from "./cofre/useCofreAberto";
 import { SeletorDeCofre } from "./cofre/SeletorDeCofre";
-import { VisaoGeralDoCofre } from "./cofre/VisaoGeralDoCofre";
 import { ExploradorDeArquivos } from "./arquivos/ExploradorDeArquivos";
 import { ListaDeNotas } from "./notas/ListaDeNotas";
 import { TelaDeTarefas } from "./tarefas/TelaDeTarefas";
@@ -17,10 +17,12 @@ import { TelaDoResumo } from "./resumo/TelaDoResumo";
 import { importarDocumentos } from "./documentos/chamadasDocumentos";
 import { abrirOuCriarNotaPeloLink, criarNovaNotaNaPastaPadrao } from "./notas/acoesDeNota";
 import { nomeDaNotaNoAlvo } from "./notas/nomesDeNota";
-import { TrilhoDeSecoes } from "./navegacao/TrilhoDeSecoes";
+import { BarraLateral } from "./navegacao/BarraLateral";
+import { TelaDaVisaoGeral } from "./visaogeral/TelaDaVisaoGeral";
 import { CabecalhoDaSecao } from "./navegacao/CabecalhoDaSecao";
 import { SecaoEmBreve } from "./navegacao/SecaoEmBreve";
 import { acharSecaoPeloId, SECAO_INICIAL, type IdDaSecao } from "./navegacao/secoes";
+import type { SecaoDaJanelaPrincipal } from "./ilha/chamadasIlha";
 
 // Editor e renderer de Markdown pesam: carregam só quando uma nota é aberta.
 const NotaAbertaSobDemanda = lazy(() =>
@@ -34,6 +36,10 @@ const TelaDoGrafoSobDemanda = lazy(() =>
 
 export default function App() {
   const [idDaSecaoAtiva, setIdDaSecaoAtiva] = useState<IdDaSecao>(SECAO_INICIAL);
+  // Preferência guardada no navegador; se o armazenamento falhar, a barra começa expandida.
+  const [barraRecolhida, setBarraRecolhida] = useState(() => {
+    try { return localStorage.getItem("barraLateralRecolhida") === "1"; } catch { return false; }
+  });
   const [estaMostrandoArvore, setEstaMostrandoArvore] = useState(false);
   const [caminhoDaNotaAberta, setCaminhoDaNotaAberta] = useState<string | null>(null);
   const [estaArrastandoDocumentos, setEstaArrastandoDocumentos] = useState(false);
@@ -42,6 +48,12 @@ export default function App() {
   // Muda a cada "Atualizar", para telas com dados próprios montarem de novo e buscarem.
   const [versaoDaAtualizacao, setVersaoDaAtualizacao] = useState(0);
   const cofreAberto = useCofreAberto({ aoAbrirCofre: () => setCaminhoDaNotaAberta(null) });
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    const escuta = getCurrentWindow().listen<SecaoDaJanelaPrincipal>("abrir-secao-da-ilha", ({ payload }) => setIdDaSecaoAtiva(payload));
+    return () => { void escuta.then(parar => parar()).catch(() => {}); };
+  }, []);
 
   useEffect(() => {
     if (!cofreAberto.pastaDoCofre) return;
@@ -85,6 +97,13 @@ export default function App() {
       pararDeEscutar?.();
     };
   }, [cofreAberto.pastaDoCofre]);
+
+  /** Recolhe ou expande a barra lateral e guarda a escolha. */
+  function alternarBarraLateral() {
+    const proximo = !barraRecolhida;
+    setBarraRecolhida(proximo);
+    try { localStorage.setItem("barraLateralRecolhida", proximo ? "1" : "0"); } catch { /* sem armazenamento: vale só nesta sessão */ }
+  }
 
   /** Abre uma nota na seção Notas. */
   function abrirNota(caminhoDaNota: string) {
@@ -163,8 +182,8 @@ export default function App() {
 
   /** Tela da área principal, de acordo com a seção escolhida. */
   const conteudoDaSecao = () => {
-    if (idDaSecaoAtiva === "arquivos") {
-      return <VisaoGeralDoCofre arvoreDoCofre={arvoreDoCofre} aoCriarPasta={cofreAberto.criarPastaNoCofreAtual} />;
+    if (idDaSecaoAtiva === "visaogeral") {
+      return <TelaDaVisaoGeral key={versaoDaAtualizacao} quantasNotas={cofreAberto.indiceDeNotas.length} aoAbrirSecao={setIdDaSecaoAtiva} />;
     }
     if (idDaSecaoAtiva === "notas" && caminhoDaNotaAberta) {
       return (
@@ -208,7 +227,15 @@ export default function App() {
       );
     }
     if (idDaSecaoAtiva === "configuracoes") {
-      return <TelaDeConfiguracoes />;
+      return (
+        <TelaDeConfiguracoes
+          caminhoDoCofre={pastaDoCofre}
+          arvoreVisivel={estaMostrandoArvore}
+          aoAlternarArvore={() => setEstaMostrandoArvore((visivel) => !visivel)}
+          aoAtualizar={atualizarTudo}
+          aoTrocarCofre={cofreAberto.escolherPasta}
+        />
+      );
     }
     if (idDaSecaoAtiva === "resumo") {
       return <TelaDoResumo />;
@@ -224,8 +251,8 @@ export default function App() {
   };
 
   return (
-      <div className={`app${estaMostrandoArvore ? "" : " app-sem-explorador"}`}>
-      <TrilhoDeSecoes idDaSecaoAtiva={idDaSecaoAtiva} aoEscolherSecao={setIdDaSecaoAtiva} />
+      <div className={`app${estaMostrandoArvore ? "" : " app-sem-explorador"}${barraRecolhida ? " app-barra-recolhida" : ""}`}>
+      <BarraLateral idDaSecaoAtiva={idDaSecaoAtiva} nomeDoCofre={nomeDoCofre} aoEscolherSecao={setIdDaSecaoAtiva} recolhida={barraRecolhida} aoAlternarRecolhimento={alternarBarraLateral} />
 
       {estaMostrandoArvore && (
         <ExploradorDeArquivos
@@ -238,14 +265,7 @@ export default function App() {
 
       <div className="principal">
         {!estaLendoUmaNota && (
-          <CabecalhoDaSecao
-            tituloDaSecao={secaoAtiva.titulo}
-            caminhoDoCofre={pastaDoCofre}
-            aoAtualizar={atualizarTudo}
-            aoTrocarCofre={cofreAberto.escolherPasta}
-            arvoreVisivel={estaMostrandoArvore}
-            aoAlternarArvore={() => setEstaMostrandoArvore((visivel) => !visivel)}
-          />
+          <CabecalhoDaSecao tituloDaSecao={secaoAtiva.titulo} />
         )}
 
         {cofreAberto.mensagemDeErro && <p role="alert" className="erro faixa">{cofreAberto.mensagemDeErro}</p>}

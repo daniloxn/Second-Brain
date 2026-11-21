@@ -1,6 +1,7 @@
 //! Comandos Tauri do agente. Cada comando junta as peças: foto do cofre antes e depois,
 //! prompt, provedor, histórico e desfazer. A lógica de cada peça fica no próprio módulo.
 
+use super::aprovacao::iniciar_sessao;
 use super::aquecimento::{iniciar_aquecimento, AquecimentoDoAgente, EstadoDoAquecimento};
 use super::aviso::avisar_fim_da_rodada;
 use super::contrato::{EstadoDoProvedor, FalaDaConversa, ModoDeExecucao, RegistroDoAgente, TrechoDeResposta, NOME_DO_EVENTO_DE_PASSO, NOME_DO_EVENTO_DE_RESPOSTA_PARCIAL};
@@ -118,6 +119,10 @@ fn executar_pedido(
     let foto_de_antes = tirar_foto(&raiz)?;
 
     let provedor = provedor_ativo();
+    // Só o Claude Code pergunta antes de editar; a guarda fecha a sessão quando a rodada termina.
+    let _sessao_de_aprovacao = (id_do_provedor_ativo() == "claude" && modo == ModoDeExecucao::Executar)
+        .then(|| iniciar_sessao(app, id_da_rodada))
+        .flatten();
     let prompt = montar_prompt(
         pedido,
         conversa_anterior,

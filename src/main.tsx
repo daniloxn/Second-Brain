@@ -3,7 +3,8 @@
 
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/manrope";
 import "./estilos/base.css";
 import "./estilos/botoes.css";
 import "./estilos/layout.css";
@@ -20,6 +21,8 @@ import "./estilos/projetos.css";
 import "./estilos/agente.css";
 import "./estilos/configuracoes.css";
 import "./estilos/resumo.css";
+import "./estilos/pagina-comum.css";
+import "./estilos/visao-geral.css";
 import "./estilos/grafo.css";
 import "./estilos/grafo-painel.css";
 import "./estilos/notas-conflito.css";
