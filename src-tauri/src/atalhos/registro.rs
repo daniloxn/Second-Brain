@@ -3,7 +3,7 @@
 
 use super::contrato::AcaoDeAtalho;
 use crate::configuracao::ler_configuracao;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 /// Registra as combinações salvas no config.json. Chamado ao abrir o app.
@@ -43,11 +43,12 @@ pub fn trocar_atalho(app: &AppHandle, acao: AcaoDeAtalho, atual: &str, nova: &st
 /// Faz a ação do atalho. Erro ao abrir a janela não tem para onde ir, então é ignorado.
 fn executar_acao(app: &AppHandle, acao: AcaoDeAtalho) {
     match acao {
-        AcaoDeAtalho::AbrirIlha => {
-            let _ = crate::ilha::abrir_chat_na_ilha(app.clone(), None);
-        }
         AcaoDeAtalho::AbrirJanelaPrincipal => {
-            let _ = crate::ilha::abrir_janela_principal(app.clone(), None);
+            if let Some(janela) = app.get_webview_window("main") {
+                let _ = janela.show();
+                let _ = janela.unminimize();
+                let _ = janela.set_focus();
+            }
         }
     }
 }

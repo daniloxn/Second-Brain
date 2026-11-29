@@ -1,103 +1,83 @@
-﻿// A conversa vive na ilha. Esta tela dá acesso a ela e mostra o histórico das ações do agente no cofre.
-
-import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Bot, ShieldCheck } from "lucide-react";
-import { abrirChatNaIlha } from "../ilha/chamadasIlha";
+// Mostra a conversa e o histórico do agente na janela principal, sem abrir outra janela.
+import { useCallback, useEffect, useRef } from "react";
 import { CabecalhoDaPagina } from "../navegacao/CabecalhoDaPagina";
-import { listarHistoricoDoAgente } from "./chamadasAgente";
-import { PROVEDORES_DO_AGENTE, useProvedorDoAgente } from "./useProvedorDoAgente";
+import { ConversaDoAgente } from "./ConversaDoAgente";
+import { FormularioDoPedido } from "./FormularioDoPedido";
 import { HistoricoDoAgente } from "./HistoricoDoAgente";
-import type { RegistroDoAgente } from "./contratoAgente";
+import { useAgente } from "./useAgente";
+import { PROVEDORES_DO_AGENTE } from "./useProvedorDoAgente";
 
 interface Props {
+  cofre: string;
   pedidoInicial?: string | null;
   aoConsumirPedidoInicial?: () => void;
 }
 
-export function TelaDoAgente({ pedidoInicial, aoConsumirPedidoInicial }: Props) {
-  const [historico, setHistorico] = useState<RegistroDoAgente[]>([]);
-  const [erro, setErro] = useState<string | null>(null);
-  const { idDoProvedor, erroDoProvedor, escolherProvedor } = useProvedorDoAgente();
+export function TelaDoAgente({ cofre, pedidoInicial, aoConsumirPedidoInicial }: Props) {
+  const agente = useAgente();
+  const rolagemDaConversa = useRef<HTMLDivElement>(null);
+  const acompanharResposta = useRef(true);
+  const consumirPedido = useCallback(() => aoConsumirPedidoInicial?.(), [aoConsumirPedidoInicial]);
 
-  const atualizar = useCallback(() => {
-    void listarHistoricoDoAgente().then(setHistorico).catch((falha) => setErro(String(falha)));
-  }, []);
-
-  // O histórico muda na janela da ilha; ao voltar o foco para esta janela, recarrega.
+  // Segue a resposta somente enquanto a pessoa continua no fim da conversa.
   useEffect(() => {
-    atualizar();
-    window.addEventListener("focus", atualizar);
-    return () => window.removeEventListener("focus", atualizar);
-  }, [atualizar]);
+    const rolagem = rolagemDaConversa.current;
+    if (rolagem && acompanharResposta.current) rolagem.scrollTop = rolagem.scrollHeight;
+  }, [agente.mensagens, agente.respostaParcial]);
 
-  async function abrirConversa() {
-    try {
-      await abrirChatNaIlha(pedidoInicial ?? null);
-      aoConsumirPedidoInicial?.();
-      setErro(null);
-    } catch (falha) {
-      setErro(String(falha));
-    }
-  }
+  return <div className="pagina tela-do-agente">
+    <CabecalhoDaPagina
+      rotulo="Inteligência no seu fluxo"
+      titulo="Agente"
+      descricao="Converse sobre seu cofre e acompanhe as ações realizadas."
+    />
 
-  return (
-    <div className="pagina agente-acesso-ilha">
-      <CabecalhoDaPagina
-        rotulo="Inteligência no seu fluxo"
-        titulo="Agente"
-        descricao="Converse com o agente sem sair do que está fazendo. O chat fica na ilha, no topo da tela."
-      />
-
-      <div className="provedores" role="radiogroup" aria-label="Provedor do agente">
-        {PROVEDORES_DO_AGENTE.map((provedor) => (
-          <button
-            key={provedor.id}
-            type="button"
-            role="radio"
-            aria-checked={provedor.id === idDoProvedor}
-            className="provedor"
-            onClick={() => void escolherProvedor(provedor.id)}
-          >
-            <span className="provedor-marca">{provedor.nome.charAt(0)}</span>
-            <span className="provedor-texto">
-              <strong>{provedor.nome}</strong>
-              <small>{provedor.descricao}</small>
-            </span>
-            <i className="provedor-estado" aria-hidden="true" />
-          </button>
-        ))}
-      </div>
-      {erroDoProvedor && <p className="erro" role="alert">{erroDoProvedor}</p>}
-
-      <section className="painel agente-convite-ilha">
-        <span className="agente-convite-icone"><Bot size={22} aria-hidden="true" /></span>
-        <div>
-          <h3>Seu chat está no topo da tela</h3>
-          <p>Notas, tarefas e ideias continuam conectadas ao seu cofre. O provedor escolhido acima vale para os próximos pedidos.</p>
+    <div className="agente-colunas">
+      <section className="painel agente-painel-conversa" aria-label="Conversa com o agente">
+        <div className="painel-topo agente-topo-conversa">
+          <h3>Conversa</h3>
+          <label className="seletor-provedor">
+            <span>Provedor</span>
+            <select value={agente.estadoDoProvedor?.id ?? ""} onChange={(evento) => void agente.trocarProvedor(evento.target.value)}>
+              {!agente.estadoDoProvedor && <option value="">Carregando…</option>}
+              {PROVEDORES_DO_AGENTE.map((provedor) => <option key={provedor.id} value={provedor.id}>{provedor.nome}</option>)}
+            </select>
+          </label>
         </div>
-        <button type="button" className="botao-acao" onClick={() => void abrirConversa()}>
-          {pedidoInicial ? "Levar documentos para o chat" : "Abrir conversa"}
-          <ArrowUpRight size={14} aria-hidden="true" />
-        </button>
+        {agente.mensagemDeErro && <p className="erro" role="alert">{agente.mensagemDeErro}</p>}
+        {agente.estadoDoProvedor && !agente.estadoDoProvedor.instalado &&
+          <p className="erro" role="alert">{agente.estadoDoProvedor.nome} não foi encontrado. Escolha outro provedor.</p>}
+        {agente.aquecimento?.situacao === "falhou" &&
+          <p className="suave">Não foi possível preparar a saudação. Você ainda pode enviar uma mensagem. <button type="button" className="botao" onClick={() => void agente.tentarDeNovoAquecimento()}>Tentar novamente</button></p>}
+        <div className="agente-rolagem-conversa" ref={rolagemDaConversa} onScroll={(evento) => {
+          const rolagem = evento.currentTarget;
+          acompanharResposta.current = rolagem.scrollHeight - rolagem.scrollTop - rolagem.clientHeight < 70;
+        }}>
+          <ConversaDoAgente
+            mensagens={agente.mensagens}
+            enviando={agente.enviando}
+            respostaParcial={agente.respostaParcial}
+            passos={agente.passos}
+            aprovacoesPendentes={agente.aprovacoesPendentes}
+            aoResponderAprovacao={(id, decisao) => void agente.responderAprovacao(id, decisao)}
+            aoAprovarPlano={(plano) => void agente.aprovarPlano(plano)}
+          />
+        </div>
+        <FormularioDoPedido
+          cofre={cofre}
+          desativado={agente.enviando || !agente.estadoDoProvedor?.instalado}
+          aoEnviar={(pedido) => void agente.enviarPedido(pedido)}
+          pedidoInicial={pedidoInicial}
+          aoConsumirPedidoInicial={consumirPedido}
+          modo={agente.modoDoPedido}
+          aoMudarModo={agente.definirModoDoPedido}
+        />
       </section>
-      {erro && <p className="erro" role="alert">{erro}</p>}
 
-      <div className="agente-colunas">
-        <section className="painel" aria-label="Histórico do agente">
-          <div className="painel-topo">
-            <h3>Ações no cofre</h3>
-          </div>
-          <p className="suave pequeno agente-historico-dica">Para desfazer uma ação, abra Opções na ilha.</p>
-          <HistoricoDoAgente registros={historico} bloqueado aoDesfazer={() => {}} />
-        </section>
-        <aside className="painel agente-permissoes">
-          <div className="painel-topo"><h3>Permissões</h3></div>
-          <p className="agente-permissoes-texto">
-            <ShieldCheck size={15} aria-hidden="true" />
-            Você mantém o controle. Cada ação do agente no cofre fica registrada ao lado e pode ser desfeita pela ilha.
-          </p>
-        </aside>
-      </div>
+      <section className="painel agente-painel-historico" aria-label="Histórico do agente">
+        <div className="painel-topo"><h3>Ações no cofre</h3></div>
+        <HistoricoDoAgente registros={agente.historico} bloqueado={agente.enviando} aoDesfazer={(id) => void agente.desfazerPedido(id)} />
+      </section>
     </div>
-  );
+  </div>;
 }

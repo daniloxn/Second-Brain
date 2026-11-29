@@ -45,7 +45,7 @@ export function FormularioNovaNota({ aoEnviarNome, aoCancelar }: Props) {
         onChange={(evento) => setNomeDigitado(evento.target.value)}
         onKeyDown={aoPressionarTeclaNoCampo}
       />
-      <p className="suave pequeno">Será criada em notas/anotacoes.</p>
+      <p className="suave pequeno">Será criada na raiz da pasta selecionada.</p>
       <div className="linha-acoes">
         <button type="submit" className="botao botao-primario" disabled={estaEnviando}>
           Criar

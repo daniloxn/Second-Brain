@@ -1,5 +1,5 @@
 // Leitura da nota: renderiza o Markdown com tabelas e listas. Não aceita HTML bruto,
-// e os wikilinks viram botões que abrem a nota correspondente.
+// e tanto wikilinks quanto links `.md` viram botões destacados que abrem a nota alvo.
 
 import { useMemo } from "react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
@@ -8,7 +8,7 @@ import { alvoDoHrefWiki, converterWikilinksParaLinks, ESQUEMA_DO_WIKILINK } from
 
 interface Props {
   textoDaNota: string;
-  /** Chamado com o alvo do wikilink clicado (ex.: `Projeto X` ou `pasta/nota`). */
+  /** Chamado com o alvo do link clicado (ex.: `Projeto X` ou `../Métodos e Critérios.md`). */
   aoClicarNoWikilink: (alvoDoLink: string) => void;
 }
 
@@ -26,11 +26,13 @@ export function LeituraMarkdown({ textoDaNota, aoClicarNoWikilink }: Props) {
         components={{
           a({ href, children }) {
             if (href?.startsWith(ESQUEMA_DO_WIKILINK)) {
+              const alvo = alvoDoHrefWiki(href);
               return (
                 <button
                   type="button"
                   className="wiki"
-                  onClick={() => aoClicarNoWikilink(alvoDoHrefWiki(href))}
+                  title={`Abrir nota: ${alvo}`}
+                  onClick={() => aoClicarNoWikilink(alvo)}
                 >
                   {children}
                 </button>

@@ -2,14 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window",
-  "windows": ["main", "ilha"],
+  "windows": ["main"],
   "permissions": [
     "core:default",
-    "opener:default",
-    "dialog:default",
-    "notification:default",
-    "clipboard-manager:allow-write-secret",
-    "clipboard-manager:allow-read-text",
-    "clipboard-manager:allow-clear"
+    "dialog:default"
   ]
 }

@@ -25,6 +25,14 @@
   --color-destructive: #e8837a;
   --color-ring: #d9d9dd;
 
+  /* Cores restritas ao universo do grafo. */
+  --universo-vazio: #08090e;
+  --universo-estrela: #a9c7e8;
+  --universo-nebulosa: #697bab;
+  --universo-acrecao: #e7bd8a;
+  --universo-luz: #fff0d8;
+  --universo-malha: #60738e;
+
   --font-titulo: "Manrope Variable", "Manrope", system-ui, sans-serif;
   --font-sans: "DM Sans Variable", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 

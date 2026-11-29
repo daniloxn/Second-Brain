@@ -1,8 +1,8 @@
 // Tipos do grafo, espelhados de src-tauri/src/grafo/contrato.rs. Ao mudar um campo lá,
 // mude aqui na mesma alteração.
 
-/** Tipo de um ponto do grafo: tarefas ficam em `tarefas/`, o resto é nota. */
-export type TipoDoNo = "nota" | "tarefa";
+/** Tipo de um ponto do grafo: somente notas Markdown. */
+export type TipoDoNo = "nota";
 
 /** Uma nota ou tarefa, com a posição 3D já calculada pelo backend. */
 export interface NoDoGrafo {

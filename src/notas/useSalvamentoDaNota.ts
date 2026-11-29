@@ -11,7 +11,7 @@ export type EstadoDoSalvamento = "carregando" | "salvo" | "editando" | "salvando
 /** Tempo sem digitar até o salvamento automático disparar. */
 const ATRASO_DO_SALVAMENTO_EM_MS = 700;
 
-export function useSalvamentoDaNota(caminhoDaNota: string) {
+export function useSalvamentoDaNota(caminhoDaNota: string, versaoDaAtualizacao = 0) {
   // Texto que a tela mostra. Muda a cada tecla, então a leitura também atualiza.
   const [textoDaTela, setTextoDaTela] = useState<string | null>(null);
   const [estadoDoSalvamento, setEstadoDoSalvamento] = useState<EstadoDoSalvamento>("carregando");
@@ -25,15 +25,18 @@ export function useSalvamentoDaNota(caminhoDaNota: string) {
   const versaoConhecida = useRef(0);
   const existeAlteracaoPendente = useRef(false);
   const temporizadorDoSalvamento = useRef<number | undefined>(undefined);
+  const carregouInicial = useRef(false);
 
   // Carrega o texto e a versão do arquivo quando a nota abre.
   useEffect(() => {
     let aindaMontada = true;
+    carregouInicial.current = false;
     lerNota(caminhoDaNota)
       .then((notaLida) => {
         if (!aindaMontada) return;
         textoNaMemoria.current = notaLida.texto;
         versaoConhecida.current = notaLida.versao;
+        carregouInicial.current = true;
         setTextoDaTela(notaLida.texto);
         setEstadoDoSalvamento("salvo");
       })
@@ -46,6 +49,36 @@ export function useSalvamentoDaNota(caminhoDaNota: string) {
       aindaMontada = false;
     };
   }, [caminhoDaNota]);
+
+  // Sincroniza em tempo real quando um agente ou editor externo altera a nota aberta no disco.
+  useEffect(() => {
+    if (!carregouInicial.current || versaoDaAtualizacao === 0) return;
+    let aindaMontada = true;
+    lerNota(caminhoDaNota)
+      .then((notaLida) => {
+        if (!aindaMontada) return;
+        const mudouVersao = notaLida.versao !== versaoConhecida.current;
+        const mudouTexto = notaLida.texto !== textoNaMemoria.current;
+        if (!mudouVersao && !mudouTexto) return;
+
+        if (!existeAlteracaoPendente.current) {
+          textoNaMemoria.current = notaLida.texto;
+          versaoConhecida.current = notaLida.versao;
+          setTextoDaTela(notaLida.texto);
+          setVersaoDoTexto((versaoAnterior) => versaoAnterior + 1);
+          setEstadoDoSalvamento("salvo");
+          setMensagemDeErro(null);
+        } else if (mudouVersao && mudouTexto) {
+          setEstadoDoSalvamento("conflito");
+        }
+      })
+      .catch(() => {
+        // Se a nota foi apagada fora do app, o coordenador principal fecha a leitura logo em seguida.
+      });
+    return () => {
+      aindaMontada = false;
+    };
+  }, [caminhoDaNota, versaoDaAtualizacao]);
 
   // Ao sair da nota, grava o que ficou pendente. Se o disco mudou, guarda uma cópia do texto
   // em `_sistema/conflitos/` em vez de sobrescrever.
@@ -132,6 +165,18 @@ export function useSalvamentoDaNota(caminhoDaNota: string) {
     }
   }
 
+  /** Aplica no estado da tela o texto restaurado pelo histórico de versões. */
+  function aplicarVersaoRestaurada(notaRestaurada: { texto: string; versao: number }) {
+    window.clearTimeout(temporizadorDoSalvamento.current);
+    textoNaMemoria.current = notaRestaurada.texto;
+    versaoConhecida.current = notaRestaurada.versao;
+    existeAlteracaoPendente.current = false;
+    setTextoDaTela(notaRestaurada.texto);
+    setVersaoDoTexto((versaoAnterior) => versaoAnterior + 1);
+    setEstadoDoSalvamento("salvo");
+    setMensagemDeErro(null);
+  }
+
   return {
     textoDaTela,
     estadoDoSalvamento,
@@ -141,5 +186,6 @@ export function useSalvamentoDaNota(caminhoDaNota: string) {
     salvarAgora,
     usarVersaoDoDisco,
     manterMinhaVersao,
+    aplicarVersaoRestaurada,
   };
 }

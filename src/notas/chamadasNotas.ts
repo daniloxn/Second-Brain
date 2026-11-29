@@ -58,3 +58,41 @@ export const criarNota = (pastaDeDestino: string, nomeDaNota: string) =>
 /** Notas que contêm wikilinks para a nota indicada. */
 export const backlinksDaNota = (caminhoDaNota: string) =>
   invoke<Backlink[]>("backlinks", { caminho: caminhoDaNota });
+
+/** Revisão salva no histórico local de uma nota. */
+export interface VersaoDaNota {
+  id: string;
+  dataHoraMs: number;
+  tamanhoBytes: number;
+  previa: string;
+}
+
+/** Marcadores e cores personalizadas salvos pelo aplicativo para as notas. */
+export interface MetadadosDasNotas {
+  marcadores: string[];
+  cores: Record<string, string>;
+}
+
+/** Lista as versões históricas de uma nota, da mais recente para a mais antiga. */
+export const listarVersoesDaNota = (caminhoDaNota: string) =>
+  invoke<VersaoDaNota[]>("listar_versoes_da_nota", { caminho: caminhoDaNota });
+
+/** Lê o texto completo de uma versão histórica. */
+export const lerVersaoDaNota = (caminhoDaNota: string, idVersao: string) =>
+  invoke<string>("ler_versao_da_nota", { caminho: caminhoDaNota, idVersao });
+
+/** Restaura uma versão histórica e devolve o novo conteúdo e timestamp do disco. */
+export const restaurarVersaoDaNota = (caminhoDaNota: string, idVersao: string) =>
+  invoke<NotaLida>("restaurar_versao_da_nota", { caminho: caminhoDaNota, idVersao });
+
+/** Carrega os marcadores e cores configurados pelo usuário. */
+export const obterMetadadosNotas = () =>
+  invoke<MetadadosDasNotas>("obter_metadados_notas");
+
+/** Marca ou desmarca uma nota nos marcadores. */
+export const alternarMarcadorNota = (caminhoDaNota: string) =>
+  invoke<MetadadosDasNotas>("alternar_marcador_nota", { caminho: caminhoDaNota });
+
+/** Define ou remove a cor hexadecimal de uma nota ou pasta. */
+export const definirCorNota = (caminho: string, cor: string | null) =>
+  invoke<MetadadosDasNotas>("definir_cor_nota", { caminho, cor });

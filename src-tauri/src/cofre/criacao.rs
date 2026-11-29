@@ -76,7 +76,6 @@ pub(crate) fn criar_pasta_no_cofre_ativo(app: &tauri::AppHandle, caminho_relativ
 #[cfg(test)]
 mod testes {
     use super::*;
-    use crate::cofre::estrutura::e_cofre_do_app;
 
     /// Pasta temporária única para cada teste, dentro da pasta temporária do sistema.
     fn pasta_temporaria_de_teste(nome_do_teste: &str) -> PathBuf {
@@ -94,10 +93,10 @@ mod testes {
         let pasta_pai = pasta_temporaria_de_teste("cofre-novo");
         let cofre = criar_cofre_novo(&pasta_pai, "Segundo Cérebro").unwrap();
 
-        assert!(e_cofre_do_app(&cofre));
-        assert!(cofre.join("tarefas").is_dir());
+        assert!(cofre.is_dir());
         assert!(cofre.join("notas/anotacoes").is_dir());
-        assert!(cofre.join("_sistema").join("AGENTS.md").is_file());
+        assert!(!cofre.join("tarefas").exists());
+        assert!(!cofre.join("_sistema").exists());
         fs::remove_dir_all(&pasta_pai).unwrap();
     }
 

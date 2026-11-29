@@ -41,6 +41,37 @@ export const criarPastaNoCofre = (caminhoRelativo: string) =>
 export const listarArvore = (caminhoDaPasta: string) =>
   invoke<NoArvore>("listar_arvore", { caminho: caminhoDaPasta });
 
+/** Apaga um arquivo ou subpasta dentro da pasta aberta. */
+export const apagarCaminho = (caminho: string) =>
+  invoke<void>("apagar_caminho", { caminho });
+
+/** Renomeia um arquivo ou subpasta e devolve o novo caminho. */
+export const renomearCaminho = (caminho: string, novoNome: string) =>
+  invoke<string>("renomear_caminho", { caminho, novoNome });
+
+/** Cria uma cópia numerada do arquivo na mesma pasta e devolve o caminho criado. */
+export const duplicarArquivo = (caminho: string) =>
+  invoke<string>("duplicar_arquivo", { caminho });
+
+/** Move um arquivo ou subpasta para a pasta de destino informada. */
+export const moverCaminho = (caminho: string, pastaDestino: string) =>
+  invoke<string>("mover_caminho", { caminho, pastaDestino });
+
+/** Assinatura leve dos arquivos e pastas visíveis no cofre ativo. */
+export const assinaturaDoCofre = () => invoke<string>("assinatura_do_cofre");
+
+/** Resultado de desfazer a última alteração com Ctrl+Z. */
+export interface ResultadoDesfazer {
+  desfeito: boolean;
+  descricao: string;
+  caminhoSelecionado: string | null;
+  caminhoRemovido: string | null;
+}
+
+/** Desfaz a última alteração de arquivo, pasta ou edição registrada no cofre aberto. */
+export const desfazerUltimaAlteracao = () =>
+  invoke<ResultadoDesfazer>("desfazer_ultima_alteracao");
+
 /** Pasta Documentos do usuário, usada como local sugerido para criar um cofre. */
 export const pastaDeDocumentos = () => documentDir();
 

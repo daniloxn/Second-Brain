@@ -77,7 +77,15 @@
 }
 
 .prosa a {
-  color: var(--color-primary);
+  color: #8cc4ff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(140, 196, 255, 0.45);
+}
+
+.prosa a:hover {
+  color: #cbe5ff;
+  text-decoration-color: #cbe5ff;
 }
 
 .prosa hr {
@@ -87,16 +95,23 @@
 }
 
 .wiki {
-  padding: 0;
+  display: inline;
+  padding: 1px 6px;
+  margin: 0 1px;
   font: inherit;
-  color: var(--color-primary);
-  background: none;
-  border: 0;
-  border-bottom: 1px dashed currentColor;
+  font-weight: 500;
+  color: #96cbff;
+  background: rgba(140, 196, 255, 0.11);
+  border: 1px solid rgba(140, 196, 255, 0.24);
+  border-bottom: 1.5px solid rgba(140, 196, 255, 0.55);
+  border-radius: 5px;
   cursor: pointer;
+  transition: color var(--dur-rapido), background-color var(--dur-rapido), border-color var(--dur-rapido);
 }
 
 .wiki:hover {
-  border-bottom-style: solid;
+  color: #d6ecff;
+  background: rgba(140, 196, 255, 0.22);
+  border-color: rgba(169, 212, 255, 0.55);
 }
 

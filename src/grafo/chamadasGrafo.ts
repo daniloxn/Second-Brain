@@ -3,5 +3,5 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { GrafoDoCofre } from "./contratoGrafo";
 
-/** Notas e tarefas do cofre ativo, com ligações e posições 3D. Pode levar um instante em cofres grandes. */
+/** Notas do cofre ativo e ligações por wikilink. Pode levar um instante em cofres grandes. */
 export const buscarGrafoDoCofre = () => invoke<GrafoDoCofre>("grafo_do_cofre");

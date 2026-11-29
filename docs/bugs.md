@@ -1,5 +1,92 @@
 # Registro de bugs
 
+## Alterações externas na pasta não atualizavam o app em tempo real — 2026-11-28
+
+**Sintoma e reprodução.** Ao apagar, criar ou editar arquivos diretamente na pasta aberta fora do aplicativo (pelo explorador do sistema ou por agentes externos), a árvore lateral, a nota aberta, os backlinks e o universo 3D continuavam exibindo os dados antigos até que uma alteração fosse feita dentro do próprio app ou a pasta fosse reaberta.
+
+**Causa confirmada.** O backend em `src-tauri/src/` lia a pasta apenas sob demanda nas chamadas de comando (`listar_arvore`, `listar_notas`, `grafo_do_cofre`, `ler_nota`) e não mantinha nenhum observador do sistema de arquivos nem verificação ao retomar o foco da janela.
+
+**Correção.** Adicionado `ObservadorDoCofre` em [observador.rs](src-tauri/src/cofre/observador.rs) com `notify` (`RecommendedWatcher` recursivo agrupando rajadas em 220 ms) e o comando `assinatura_do_cofre` em [comandos.rs](src-tauri/src/cofre/comandos.rs), iniciados na abertura do app ([lib.rs](src-tauri/src/lib.rs)) e a cada troca de pasta. No frontend, [observadorDeArquivos.ts](src/cofre/observadorDeArquivos.ts), [App.tsx](src/App.tsx), [useCofreAberto.ts](src/cofre/useCofreAberto.ts), [useSalvamentoDaNota.ts](src/notas/useSalvamentoDaNota.ts), [PainelBacklinks.tsx](src/notas/PainelBacklinks.tsx), [cenaDoUniverso.ts](src/grafo/cenaDoUniverso.ts) e [TelaDoGrafoDeNotas.tsx](src/grafo/TelaDoGrafoDeNotas.tsx) sincronizam árvore, grafo 3D (preservando câmera e estrela selecionada ainda existente), backlinks e o texto da nota aberta (fechando automaticamente a leitura se o arquivo for apagado por fora).
+
+**Validação.** `cargo test --lib` (`43/43` passaram, incluindo os novos testes do observador e da assinatura de pasta), `npm run build` e verificação em Chromium/Playwright simulando exclusão, criação e edição externa na pasta aberta.
+
+## Menu de contexto dos arquivos abre deslocado dentro do painel sobreposto — 2026-11-28
+
+**Sintoma e reprodução.** Ao abrir o painel **Arquivos e notas** e clicar no botão `...` ou com o botão direito sobre um arquivo da árvore lateral, o menu de opções aparecia deslocado para o centro/base da área de leitura em vez de abrir junto ao item clicado.
+
+**Causa confirmada.** O elemento `.universo-sobreposicao` possui `backdrop-filter: blur(26px) saturate(135%)`, o que em CSS cria um novo *containing block* para descendentes com `position: fixed`. Como `MenuContextoArquivo.tsx` era renderizado dentro da árvore de `ExploradorDeArquivos`, as coordenadas globais da viewport (`clientX`/`clientY` e `getBoundingClientRect()`) eram somadas à origem deslocada de `.universo-sobreposicao`.
+
+**Correção.** `MenuContextoArquivo.tsx` passou a montar o menu diretamente em `document.body` via `createPortal` e recalcular os limites da viewport pelo tamanho real do menu (`useLayoutEffect`). Fluxos de criação, renomeação, movimentação e histórico já ficam fora de `.universo-sobreposicao`, em `.universo-sobreposicao-veu` (`inset: 0`).
+
+**Validação.** `npm run build` e verificação visual em Chromium/Playwright (`1280×800`) conferiram a ancoragem exata ao lado do botão `...` do item clicado na árvore.
+
+## Links Markdown relativos para notas sem destaque, clique ou backlinks — 2026-11-28
+
+**Sintoma e reprodução.** Em notas usando links Markdown padrão como `[Preferências de Trabalho](../Preferências de Trabalho.md)`, o leitor exibia texto bruto em vez de link clicável, sem destaque visual e com `LINKS PARA ESTA NOTA · 0` (e sem ligação no grafo 3D).
+
+**Causa confirmada.** O parser CommonMark/`react-markdown` ignorava links com espaços não codificados em `(...)`, `LeituraMarkdown.tsx` não redirecionava links `.md` para abertura de nota, `notas-leitura.css` usava cor quase igual ao texto e `src-tauri/src/notas/wikilinks.rs` extraía apenas `[[wikilinks]]`.
+
+**Correção.** `src/notas/wikilinks.ts`, `src/notas/LeituraMarkdown.tsx`, `src/notas/acoesDeNota.ts` e `src/App.tsx` passaram a converter links `.md` relativos (inclusive com espaços e `../`) para abertura direta de nota no app, e `PainelBacklinks.tsx` passou a listar tanto **Links nesta nota** quanto **Links para esta nota**. `notas-leitura.css` e `temaDoEditor.ts` destacam os links em azul estelar com fundo e borda visíveis. `src-tauri/src/notas/wikilinks.rs` também extrai links Markdown `.md` para backlinks e grafo 3D.
+
+**Validação.** `npm run build` (`1.24s`), `cargo test --lib` (`41/41` passaram) e verificação visual em Chromium/Playwright (`1280×800`) confirmaram destaque, clique abrindo `Métodos e Critérios.md` e exibição nos painéis de saída e backlinks.
+
+## Grafo 2D com aparência cartunesca e sem tela cheia — 2026-11-27
+
+**Sintoma e reprodução.** Ao abrir o aplicativo no Windows/Tauri, o grafo exibia um desenho 2D em SVG com barras laterais, cabeçalho e lista fixa ocupando parte da tela, sem rotação em 3D nem realismo de buraco negro.
+
+**Causa confirmada.** A substituição anterior para SVG (`EspacoTempo.tsx` e `UniversoNavegavel.tsx`) achatava as coordenadas 3D calculadas pelo backend em `src-tauri/src/grafo/` e mantinha o layout com barra lateral e painel fixo no modo grafo.
+
+**Correção.** O grafo foi reconstruído em WebGL 3D com `three` (`cenaDoUniverso.ts`, `buracoNegroShader.ts`, `buracoNegro3D.ts`, `espacoTempo3D.ts`, `estrelas3D.ts`, `corposCelestes3D.ts`, `ligacoes3D.ts`, `cosmosFundo3D.ts`), incluindo raymarching relativístico do horizonte de eventos, anel de fótons, disco de acreção com Doppler e lente gravitacional, poço de curvatura 3D, estrelas brilhantes com crescimento por conexões (formando mini planetas 3D e supernovas) e pós-processamento `UnrealBloomPass`. `src/App.tsx` e `TelaDoGrafoDeNotas.tsx` mantêm o universo 3D como tela principal permanente com apenas o botão de ícone flutuante (`MenuFlutuanteDoUniverso.tsx`) para chamar arquivos, leitura de notas e configurações em painéis translúcidos com desfoque (`PainelSobrepostoDoUniverso.tsx`), além de abrir qualquer pasta no estilo Obsidian sem criar estrutura padrão em `src-tauri/src/cofre/comandos.rs`.
+
+**Validação.** `npm run build`, `cargo check` e verificação visual com Playwright WebGL (`1280×800`) passaram após as edições finais. Pendente: conferência direta dentro da janela nativa Tauri WebView2 no cofre real do usuário.
+
+## Universo do grafo sem movimento ou navegação — 2026-11-23
+
+**Sintoma e reprodução.** No grafo do aplicativo Tauri/Windows, tentar arrastar o cenário ou usar a roda não movia a câmera; notas, poeira e disco permaneciam estáticos.
+
+**Causa confirmada.** O SVG possuía somente geometria estática, sem câmera, eventos de navegação ou animações.
+
+**Correção.** `src/grafo/UniversoNavegavel.tsx` adiciona câmera com zoom ancorado, arraste por ponteiros, pinça, teclado, restauração e pausa. `TelaDoGrafoDeNotas.tsx`, `EspacoTempo.tsx` e `src/estilos/grafo-universo.css` adicionam órbita conjunta de notas/conexões, poeira em contrarrotação e fluxo de acreção. Arrastes suprimem cliques acidentais e o movimento reduzido inicia pausado.
+
+**Validação.** `npm run build` e `cargo check` passaram. Navegador com 70 notas simuladas: cenário conferido em 1280×792 e 390×844; roda alterou zoom de 1 para 1,2214, seta deslocou a câmera em 45 unidades, Home restaurou `translate(0 0) scale(1)`, pausa retornou `animationPlayState: paused` e seleção exibiu o detalhe correto. Os dados simulados ficaram apenas no navegador e não alteraram o cofre. Pendentes: arraste físico, pinça em dispositivo real, preferência de movimento reduzido e desempenho com 1.500 notas no WebView do Windows.
+
+
+## Aplicativo abre na lista de notas em vez do grafo
+
+**Ambiente e sintoma.** Na janela principal do aplicativo Windows/Tauri, um cofre já configurado abria na seção Notas. A tela inicial desejada é o Grafo.
+
+**Reprodução.** Abra o aplicativo com um cofre configurado. Após o carregamento, observe a seção ativa no trilho lateral e o conteúdo principal.
+
+**Causa confirmada.** O estado inicial `idDaSecaoAtiva` em `src/App.tsx` estava definido como `"notas"`.
+
+**Correção.** O estado inicial passa a ser `"grafo"`. A abertura de uma nota pelo explorador ou pelo grafo ainda ativa a seção Notas. Arquivo envolvido: `src/App.tsx`.
+
+**Testes e validação pendente.** `npm run build`, `cargo check` e `git diff --check -- src/App.tsx docs/bugs.md` passaram. A abertura visual da janela com um cofre configurado e o fluxo sem cofre ainda precisam ser conferidos em execução.
+
+## Módulos antigos misturados ao cofre de notas
+
+**Ambiente e sintoma.** Aplicativo Windows/Tauri. A navegação e o grafo exibiam tarefas e outros arquivos internos ao lado das notas; o app também iniciava serviços do agente e avisos de tarefas.
+
+**Reprodução.** Abra um cofre antigo com `tarefas/`, `_sistema/` e notas Markdown. Observe a árvore, a lista e o grafo. Em uma instalação nova, veja as pastas criadas automaticamente.
+
+**Causa confirmada.** O índice varria todos os arquivos `.md`, o grafo tratava `tarefas/` como nós próprios e a estrutura inicial criava pastas dos módulos antigos. `lib.rs` ainda registrava os comandos e serviços.
+
+**Correção.** A janela passa a apresentar notas, árvore, grafo plano e configurações do cofre. O índice, a árvore e o grafo ignoram pastas legadas; o Tauri não registra tarefas, agentes, projetos, segredos, resumos ou importação. Cofres novos criam só a pasta padrão de notas. Arquivos envolvidos: `src/App.tsx`, `src/navegacao/`, `src/grafo/TelaDoGrafoDeNotas.tsx`, `src-tauri/src/lib.rs`, `src-tauri/src/notas/indice.rs`, `src-tauri/src/grafo/` e `src-tauri/src/cofre/`.
+
+**Testes e validação pendente.** `npm run build`, `cargo check` e `cargo test --lib` passaram (33 testes). O teste Rust do grafo cobre links entre notas e exclusão de tarefas. `tauri dev` iniciou a janela; a inspeção visual automatizada ficou pendente porque a conexão nativa do Computer Use não estava disponível. Arquivos legados permanecem no disco, sem fluxo de edição no app; a migração ou remoção desses arquivos não faz parte desta correção.
+
+## Conversa da ilha com controles sem contexto
+
+**Ambiente e sintoma.** Na conversa da ilha do Segundo Cérebro no Windows/Tauri, apareciam seletor de modo, anexos, pasta de destino, engrenagem e uma aba de opções. Esses controles comprimiam o diálogo e separavam o mascote da conversa.
+
+**Reprodução.** Abra a ilha, entre em Conversa e observe os controles acima do campo e a engrenagem à direita. Abra as opções para ver o seletor de provedor e o histórico.
+
+**Causa.** A ilha reutilizava o formulário completo do agente e tinha uma tela secundária própria. O mascote ainda estava dentro de um cartão decorativo.
+
+**Correção.** O formulário compacto da ilha mostra apenas texto e envio; o formulário completo mantém os demais recursos. O provedor passou para a linha de estado da conversa, e a aba de opções e o atalho de configurações foram removidos da ilha. O mascote fica exposto diretamente na superfície. Arquivos: [formulário](../src/agente/FormularioDoPedido.tsx), [conversa](../src/ilha/ChatDaIlha.tsx), [ilha](../src/ilha/IlhaDoChat.tsx), [estilos](../src/estilos/ilha.css) e [design](../DESIGN.md).
+
+**Testes e validação pendente.** `npm run build`, `cargo check` e `git diff --check` passaram. Falta validar visualmente no WebView2 a conversa com mensagens longas, o seletor de provedor, foco por teclado e a largura estreita. A tela completa do agente conserva modo, anexos, destino e histórico; esses fluxos não foram alterados.
+
 ## Ilha do agente salta para a esquerda durante a expansão
 
 **Ambiente.** Aplicativo desktop Segundo Cérebro no Windows, com Tauri e WebView2.

@@ -6,8 +6,9 @@
 pub mod comandos;
 mod backlinks;
 mod conflito;
-pub(crate) mod consulta;
+pub(crate) mod historico;
 pub(crate) mod indice;
-mod nome_da_nota;
+pub(crate) mod metadados;
+pub(crate) mod nome_da_nota;
 mod versao;
 pub(crate) mod wikilinks;

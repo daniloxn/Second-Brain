@@ -62,6 +62,10 @@ pub(crate) fn coletar_caminhos_de_notas(pasta: &Path, profundidade: u8, saida: &
         };
         let caminho_da_entrada = entrada.path();
         if tipo_da_entrada.is_dir() {
+            // Pastas legadas não entram na experiência de notas.
+            if ["tarefas", "_sistema", "_segredos", "projetos", "documentos", "prompts", "skills"].contains(&entrada.file_name().to_string_lossy().as_ref()) {
+                continue;
+            }
             coletar_caminhos_de_notas(&caminho_da_entrada, profundidade - 1, saida);
         } else if tipo_da_entrada.is_file() && e_arquivo_de_nota(&caminho_da_entrada) {
             saida.push(caminho_da_entrada);
@@ -77,6 +81,7 @@ pub(crate) fn listar_notas_do_cofre(app: &tauri::AppHandle) -> Result<Vec<NotaIn
 
     let mut notas: Vec<NotaIndice> = caminhos_encontrados
         .into_iter()
+        .filter(|caminho| caminho.file_name().map(|nome| nome != "AGENTS.md").unwrap_or(true))
         .map(|caminho| NotaIndice {
             nome: nome_sem_extensao(&caminho),
             caminho: texto_para_frontend(&caminho),

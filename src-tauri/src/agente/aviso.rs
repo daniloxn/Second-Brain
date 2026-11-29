@@ -1,4 +1,4 @@
-//! Aviso quando o agente termina uma rodada: notificação do sistema. Se a ilha estiver em foco,
+//! Aviso quando o agente termina uma rodada: notificação do sistema. Se a janela estiver em foco,
 //! a pessoa já está lendo a resposta, então não há aviso. Este módulo não guarda nada.
 
 use tauri::Manager;
@@ -12,11 +12,11 @@ const LIMITE_DO_CORPO_EM_CARACTERES: usize = 120;
 
 /// Notifica o fim da rodada. Falha ao notificar não atrapalha o pedido, então o erro é ignorado.
 pub fn avisar_fim_da_rodada(app: &tauri::AppHandle, resultado: &Result<String, String>) {
-    let ilha_em_foco = app
-        .get_webview_window("ilha")
+    let janela_em_foco = app
+        .get_webview_window("main")
         .and_then(|janela| janela.is_focused().ok())
         .unwrap_or(false);
-    if ilha_em_foco {
+    if janela_em_foco {
         return;
     }
     let _ = app

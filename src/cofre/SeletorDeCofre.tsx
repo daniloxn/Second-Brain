@@ -27,7 +27,7 @@ export function SeletorDeCofre({
       <div className="boas-vindas">
         <Brain size={40} aria-hidden="true" className="marca" />
         <h1>Segundo Cérebro</h1>
-        <p className="suave">Crie um cofre novo para o app, ou abra uma pasta que já é um cofre dele.</p>
+        <p className="suave">Crie um cofre de notas ou abra qualquer pasta com arquivos Markdown.</p>
       </div>
 
       {pastaAguardandoConfirmacao && (
@@ -56,7 +56,7 @@ export function SeletorDeCofre({
 
         <section className="cartao-inicio" aria-labelledby="titulo-abrir">
           <h2 id="titulo-abrir" className="titulo-caixa">Abrir um cofre existente</h2>
-          <p className="suave pequeno">Escolha uma pasta que já foi criada pelo app.</p>
+          <p className="suave pequeno">Suas notas .md permanecem na pasta escolhida.</p>
           <button type="button" className="botao" onClick={aoEscolherPastaExistente}>
             <FolderOpen size={15} aria-hidden="true" />
             Escolher pasta

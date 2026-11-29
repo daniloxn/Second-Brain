@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   abrirCofre,
+  assinaturaDoCofre,
   cofreAtual,
   criarCofre,
   criarPastaNoCofre,
@@ -41,20 +42,13 @@ export function useCofreAberto({ aoAbrirCofre }: OpcoesDoCofre = {}) {
     aoAbrirCofreRef.current?.();
   }, []);
 
-  /**
-   * Tenta abrir uma pasta. Se ela não for um cofre do app e `converterPasta` for falso,
-   * não abre: guarda a pasta para o usuário confirmar.
-   */
+  /** Abre qualquer pasta escolhida sem exigir conversão ou estrutura prévia. */
   const abrirPasta = useCallback(
     async (caminhoEscolhido: string, converterPasta: boolean) => {
       setMensagemDeErro(null);
       try {
         const resposta = await abrirCofre(caminhoEscolhido, converterPasta);
-        if (resposta.precisaConfirmar || !resposta.caminho) {
-          setPastaAguardandoConfirmacao(caminhoEscolhido);
-          return;
-        }
-        await carregarCofreAberto(resposta.caminho);
+        if (resposta.caminho) await carregarCofreAberto(resposta.caminho);
       } catch (erro) {
         setMensagemDeErro(String(erro));
       }
@@ -98,11 +92,20 @@ export function useCofreAberto({ aoAbrirCofre }: OpcoesDoCofre = {}) {
   );
 
   /** Recarrega só a árvore e o índice de notas, sem trocar de cofre. */
-  const atualizarIndices = useCallback(async () => {
-    if (!pastaDoCofre) return;
+  const atualizarIndices = useCallback(async (): Promise<NotaIndice[]> => {
+    if (!pastaDoCofre) return [];
+    const assinatura = await assinaturaDoCofre().catch(() => null);
+    if (assinatura === "pasta-ausente") {
+      setPastaDoCofre(null);
+      setArvoreDoCofre(null);
+      setIndiceDeNotas([]);
+      setMensagemDeErro("A pasta selecionada não existe mais no disco. Selecione outra pasta.");
+      return [];
+    }
     const [arvore, notas] = await Promise.all([listarArvore(pastaDoCofre), listarNotas()]);
     setArvoreDoCofre(arvore);
     setIndiceDeNotas(notas);
+    return notas;
   }, [pastaDoCofre]);
 
   // Na inicialização, reabre o último cofre salvo, se ele ainda for um cofre do app.

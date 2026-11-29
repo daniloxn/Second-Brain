@@ -21,7 +21,6 @@ pub struct Configuracao {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct AtalhosDoApp {
-    pub abrir_ilha: String,
     pub abrir_janela_principal: String,
 }
 
@@ -29,7 +28,6 @@ impl Default for AtalhosDoApp {
     /// Combinações iniciais, usadas quando o config.json ainda não tem atalhos.
     fn default() -> Self {
         Self {
-            abrir_ilha: "Ctrl+Alt+Space".into(),
             abrir_janela_principal: "Ctrl+Alt+M".into(),
         }
     }

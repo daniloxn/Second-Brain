@@ -77,11 +77,17 @@ pub(crate) fn manter_na_galaxia(ponto: Ponto) -> Ponto {
 /// dourado a cada pasta e a distância do centro cresce com a raiz da posição, para sobrar espaço
 /// também no meio do disco.
 pub(crate) fn ancora_do_grupo(grupo: usize, quantidade_de_grupos: usize) -> Ponto {
-    let posicao_normalizada = ((grupo as f32 + 0.5) / quantidade_de_grupos.max(1) as f32).sqrt();
+    let total = quantidade_de_grupos.max(1);
+    let posicao_normalizada = ((grupo as f32 + 0.5) / total as f32).sqrt();
     let fracao_do_raio = FRACAO_DO_RAIO_DA_PRIMEIRA_ANCORA
         + (FRACAO_DO_RAIO_DA_ULTIMA_ANCORA - FRACAO_DO_RAIO_DA_PRIMEIRA_ANCORA) * posicao_normalizada;
     let distancia = RAIO_DA_GALAXIA * fracao_do_raio;
-    let angulo = grupo as f32 * ANGULO_DOURADO;
+    // Com poucas pastas, distribui de forma simétrica em 360° ao redor do buraco negro.
+    let angulo = if total <= 6 {
+        grupo as f32 * (std::f32::consts::TAU / total as f32)
+    } else {
+        grupo as f32 * ANGULO_DOURADO
+    };
     let desnivel = ((grupo % 3) as f32 - 1.0) * DESNIVEL_ENTRE_ANCORAS;
     [distancia * angulo.cos(), desnivel, distancia * angulo.sin()]
 }

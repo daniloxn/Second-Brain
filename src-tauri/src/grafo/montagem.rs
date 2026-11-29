@@ -90,7 +90,7 @@ mod testes {
     }
 
     #[test]
-    fn grafo_do_cofre_liga_notas_separa_tarefas_e_esconde_arquivos_de_sistema() {
+    fn grafo_do_cofre_liga_apenas_notas_e_esconde_arquivos_legados() {
         let raiz = criar_cofre_de_teste(
             "completo",
             &[
@@ -106,11 +106,11 @@ mod testes {
         fs::remove_dir_all(&raiz).unwrap();
 
         let nomes: Vec<&str> = grafo.nos.iter().map(|no| no.nome.as_str()).collect();
-        assert_eq!(nomes, vec!["a", "b", "solta", "t"]);
-        assert_eq!(grafo.ligacoes.len(), 3, "a→b, b→a e t→a");
+        assert_eq!(nomes, vec!["a", "b", "solta"]);
+        assert_eq!(grafo.ligacoes.len(), 2, "a→b e b→a");
         let conexoes: Vec<usize> = grafo.nos.iter().map(|no| no.conexoes).collect();
-        assert_eq!(conexoes, vec![3, 2, 0, 1]);
-        assert_eq!(grafo.nos[3].tipo, TipoDoNo::Tarefa);
+        assert_eq!(conexoes, vec![2, 2, 0]);
+        assert!(grafo.nos.iter().all(|no| no.tipo == TipoDoNo::Nota));
         assert_eq!(grafo.nos[0].pasta, "notas");
         assert!(!grafo.truncado);
         assert!(grafo.nos.iter().all(|no| esta_dentro_da_galaxia(no.posicao)));

@@ -12,18 +12,18 @@ pub(crate) struct EntradaDeLayout {
     pub grupo: usize,
 }
 
-/// Distância ideal entre duas notas ligadas.
-const COMPRIMENTO_IDEAL_DA_LIGACAO: f32 = 11.0;
-const FORCA_DA_MOLA: f32 = 0.05;
-const FORCA_DE_REPULSAO: f32 = 60.0;
+/// Distância ideal entre duas notas ligadas, ampla para envolver o buraco negro sem amontoar.
+const COMPRIMENTO_IDEAL_DA_LIGACAO: f32 = 48.0;
+const FORCA_DA_MOLA: f32 = 0.02;
+const FORCA_DE_REPULSAO: f32 = 380.0;
 /// Notas mais distantes que isso não se repelem. Deixa o cálculo mais leve.
-const RAIO_DA_REPULSAO: f32 = 40.0;
-const FORCA_DE_COESAO_COM_A_CONSTELACAO: f32 = 0.03;
+const RAIO_DA_REPULSAO: f32 = 140.0;
+const FORCA_DE_COESAO_COM_A_CONSTELACAO: f32 = 0.004;
 /// Deslocamento máximo por rodada, do início ao fim. Diminui para o desenho assentar.
-const PASSO_MAXIMO_INICIAL: f32 = 4.0;
-const PASSO_MAXIMO_FINAL: f32 = 0.5;
+const PASSO_MAXIMO_INICIAL: f32 = 6.5;
+const PASSO_MAXIMO_FINAL: f32 = 0.8;
 /// Espalhamento da posição inicial ao redor da âncora da constelação.
-const ESPALHAMENTO_INICIAL: f32 = 24.0;
+const ESPALHAMENTO_INICIAL: f32 = 84.0;
 /// Orçamento de cálculo: rodadas × pares de notas. Com muitas notas, há menos rodadas.
 const ORCAMENTO_DE_PARES: u64 = 60_000_000;
 const MINIMO_DE_RODADAS: u64 = 4;
@@ -39,7 +39,7 @@ pub(crate) fn posicionar_na_galaxia(entradas: &[EntradaDeLayout], ligacoes: &[(u
     let mut posicoes: Vec<Ponto> = entradas
         .iter()
         .zip(&ancoras)
-        .map(|(entrada, ancora)| manter_na_galaxia(posicao_inicial(entrada.semente, *ancora)))
+        .map(|(entrada, ancora)| manter_na_galaxia(posicao_inicial(entrada.semente, *ancora, quantidade_de_grupos)))
         .collect();
 
     let rodadas = (ORCAMENTO_DE_PARES / (entradas.len() as u64).pow(2).max(1)).clamp(MINIMO_DE_RODADAS, MAXIMO_DE_RODADAS);
@@ -51,7 +51,11 @@ pub(crate) fn posicionar_na_galaxia(entradas: &[EntradaDeLayout], ligacoes: &[(u
         forcas.fill([0.0; 3]);
         aplicar_repulsao(&posicoes, &mut forcas);
         aplicar_molas(&posicoes, ligacoes, &mut forcas);
-        aplicar_coesao_com_a_constelacao(&posicoes, &ancoras, &mut forcas);
+        if quantidade_de_grupos > 1 {
+            aplicar_coesao_com_a_constelacao(&posicoes, &ancoras, &mut forcas);
+        } else {
+            aplicar_equilibrio_em_anel(&posicoes, &mut forcas);
+        }
         for (posicao, forca) in posicoes.iter_mut().zip(&forcas) {
             *posicao = manter_na_galaxia(somar(*posicao, limitar_tamanho(*forca, passo_maximo)));
         }
@@ -59,11 +63,18 @@ pub(crate) fn posicionar_na_galaxia(entradas: &[EntradaDeLayout], ligacoes: &[(u
     posicoes.into_iter().map(arredondar_para_uma_casa).collect()
 }
 
-/// Posição de partida: a âncora da constelação mais um desvio que depende só da semente.
-fn posicao_inicial(semente: u64, ancora: Ponto) -> Ponto {
+/// Posição de partida: em pasta única distribui em 360° ao redor do buraco negro;
+/// com múltiplas pastas espalha ao redor da âncora da constelação.
+fn posicao_inicial(semente: u64, ancora: Ponto, quantidade_de_grupos: usize) -> Ponto {
     let mut estado = semente;
+    if quantidade_de_grupos <= 1 {
+        let angulo = proximo_numero_entre_zero_e_um(&mut estado) * std::f32::consts::TAU;
+        let raio = 36.0 + proximo_numero_entre_zero_e_um(&mut estado) * 74.0;
+        let altura = (proximo_numero_entre_zero_e_um(&mut estado) - 0.5) * 34.0;
+        return [angulo.cos() * raio, altura, angulo.sin() * raio];
+    }
     let mut proximo_desvio = || (proximo_numero_entre_zero_e_um(&mut estado) - 0.5) * ESPALHAMENTO_INICIAL;
-    [ancora[0] + proximo_desvio(), ancora[1] + proximo_desvio(), ancora[2] + proximo_desvio()]
+    [ancora[0] + proximo_desvio(), ancora[1] + proximo_desvio() * 0.65, ancora[2] + proximo_desvio()]
 }
 
 /// Gerador SplitMix64: número entre 0 e 1 a partir de um estado que avança a cada chamada.
@@ -108,6 +119,16 @@ fn aplicar_molas(posicoes: &[Ponto], ligacoes: &[(usize, usize)], forcas: &mut [
 fn aplicar_coesao_com_a_constelacao(posicoes: &[Ponto], ancoras: &[Ponto], forcas: &mut [Ponto]) {
     for ((posicao, ancora), forca) in posicoes.iter().zip(ancoras).zip(forcas.iter_mut()) {
         *forca = somar(*forca, escalar(subtrair(*ancora, *posicao), FORCA_DE_COESAO_COM_A_CONSTELACAO));
+    }
+}
+
+/// Quando há apenas uma pasta, mantém as estrelas em órbita equilibrada ao redor do núcleo, sem concentrar num único lado.
+fn aplicar_equilibrio_em_anel(posicoes: &[Ponto], forcas: &mut [Ponto]) {
+    const RAIO_MEDIO_ORBITAL: f32 = 72.0;
+    for (posicao, forca) in posicoes.iter().zip(forcas.iter_mut()) {
+        let distancia_eixo = posicao[0].hypot(posicao[2]).max(0.01);
+        let ajuste_radial = (RAIO_MEDIO_ORBITAL - distancia_eixo) * 0.012 / distancia_eixo;
+        *forca = somar(*forca, [posicao[0] * ajuste_radial, -posicao[1] * 0.008, posicao[2] * ajuste_radial]);
     }
 }
 
@@ -197,5 +218,32 @@ mod testes {
         ];
         let posicoes = posicionar_na_galaxia(&entradas, &[(0, 1)]);
         assert!(posicoes.iter().flatten().all(|valor| valor.is_finite()));
+    }
+
+    #[test]
+    fn pasta_unica_com_notas_ligadas_distribui_ao_redor_do_buraco_negro() {
+        let entradas = entradas_de_teste(&vec![0; 14]);
+        let ligacoes: Vec<(usize, usize)> = (0..13).map(|i| (i, i + 1)).collect();
+        let posicoes = posicionar_na_galaxia(&entradas, &ligacoes);
+        let tem_x_positivo = posicoes.iter().any(|p| p[0] > 15.0);
+        let tem_x_negativo = posicoes.iter().any(|p| p[0] < -15.0);
+        let tem_z_positivo = posicoes.iter().any(|p| p[2] > 15.0);
+        let tem_z_negativo = posicoes.iter().any(|p| p[2] < -15.0);
+        assert!(tem_x_positivo && tem_x_negativo && tem_z_positivo && tem_z_negativo, "{posicoes:?}");
+    }
+
+    #[test]
+    fn pasta_desbalanceada_com_outra_menor_tambem_espalha_ao_redor_do_nucleo() {
+        let mut grupos = vec![0; 12];
+        grupos.extend([1, 1]);
+        let entradas = entradas_de_teste(&grupos);
+        let ligacoes: Vec<(usize, usize)> = (0..13).map(|i| (i, i + 1)).collect();
+        let posicoes = posicionar_na_galaxia(&entradas, &ligacoes);
+        let distancia_media_eixo: f32 = posicoes.iter().map(|p| p[0].hypot(p[2])).sum::<f32>() / posicoes.len() as f32;
+        let extensao_x = posicoes.iter().map(|p| p[0]).fold(f32::NEG_INFINITY, f32::max)
+            - posicoes.iter().map(|p| p[0]).fold(f32::INFINITY, f32::min);
+        let extensao_z = posicoes.iter().map(|p| p[2]).fold(f32::NEG_INFINITY, f32::max)
+            - posicoes.iter().map(|p| p[2]).fold(f32::INFINITY, f32::min);
+        assert!(distancia_media_eixo > 40.0 && extensao_x > 80.0 && extensao_z > 80.0, "{posicoes:?}");
     }
 }

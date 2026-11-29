@@ -10,8 +10,8 @@ export const destaqueDeSintaxeMarkdown = HighlightStyle.define([
   { tag: tags.heading, color: "var(--color-foreground)", fontWeight: "600" },
   { tag: tags.strong, fontWeight: "600" },
   { tag: tags.emphasis, fontStyle: "italic" },
-  { tag: tags.link, color: "var(--color-primary)" },
-  { tag: tags.url, color: "var(--color-muted-foreground)" },
+  { tag: tags.link, color: "#96cbff", textDecoration: "underline" },
+  { tag: tags.url, color: "#7ab8ff" },
   { tag: tags.monospace, color: "var(--color-accent)" },
   { tag: [tags.quote], color: "var(--color-muted-foreground)" },
   {

@@ -1,7 +1,12 @@
-# Tauri + Vanilla
+# Segundo Cérebro
 
-This template should help get you started developing with Tauri in vanilla HTML, CSS and Javascript.
+Aplicativo desktop para notas Markdown em um cofre local. Abra uma pasta existente ou crie um cofre novo, escreva notas, conecte ideias com `[[wikilinks]]`, consulte backlinks e explore o grafo.
 
-## Recommended IDE Setup
+## Desenvolvimento
 
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+- `npm install`
+- `npm run tauri dev` para abrir o aplicativo no Windows
+- `npm run build` para verificar TypeScript e gerar o frontend
+- `cargo check` e `cargo test --lib` em `src-tauri/` para verificar o backend
+
+O app mantém arquivos de módulos antigos em cofres existentes no disco, mas não os mostra na navegação de notas. A nova instalação não cria tarefas nem configuração de agentes.

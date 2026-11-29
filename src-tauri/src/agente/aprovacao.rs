@@ -1,4 +1,4 @@
-//! Aprovação de edições pela ilha, só para o Claude Code. Antes de cada edição o Claude Code chama um
+//! Aprovação de edições na tela do agente, só para o Claude Code. Antes de cada edição o Claude Code chama um
 //! gancho (o próprio executável do app com `--aprovar-ferramenta`), que deixa um pedido em uma pasta
 //! temporária e espera a resposta do usuário. Este módulo tem os dois lados: o gancho e o vigia do app.
 //! Não decide nada sozinho: a decisão vem da tela, ou de um "Sempre" dado antes na mesma sessão.

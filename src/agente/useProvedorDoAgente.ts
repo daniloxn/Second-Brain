@@ -1,5 +1,5 @@
 // Provedor do agente escolhido: lista de opções, valor guardado no navegador e troca no backend.
-// A tela do agente, as Configurações e a ilha leem a mesma chave do localStorage.
+// A tela do agente e as Configurações leem a mesma chave do localStorage.
 
 import { useState } from "react";
 import { definirProvedorDoAgente } from "./chamadasAgente";

@@ -70,11 +70,17 @@
   grid-template-columns: minmax(0, 1fr) 280px;
 }
 
+.nota-corpo.nota-corpo-sem-backlinks {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
 .nota-area {
   display: flex;
   flex-direction: column;
   min-height: 0;
   min-width: 0;
+  overflow: hidden;
 }
 
 .nota-cabecalho {

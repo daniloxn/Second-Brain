@@ -11,13 +11,12 @@ const MODIFICADORES: [&str; 4] = ["Ctrl", "Alt", "Shift", "Super"];
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum AcaoDeAtalho {
-    AbrirIlha,
     AbrirJanelaPrincipal,
 }
 
 impl AcaoDeAtalho {
     /// Todas as ações, na ordem em que aparecem na tela de configurações.
-    pub const TODAS: [AcaoDeAtalho; 2] = [AcaoDeAtalho::AbrirIlha, AcaoDeAtalho::AbrirJanelaPrincipal];
+    pub const TODAS: [AcaoDeAtalho; 1] = [AcaoDeAtalho::AbrirJanelaPrincipal];
 }
 
 /// Regras sobre as combinações guardadas em `AtalhosDoApp` (que mora em `configuracao`).
@@ -25,7 +24,6 @@ impl AtalhosDoApp {
     /// Combinação atual de uma ação.
     pub fn da_acao(&self, acao: AcaoDeAtalho) -> &str {
         match acao {
-            AcaoDeAtalho::AbrirIlha => &self.abrir_ilha,
             AcaoDeAtalho::AbrirJanelaPrincipal => &self.abrir_janela_principal,
         }
     }
@@ -33,18 +31,10 @@ impl AtalhosDoApp {
     /// Troca a combinação de uma ação. A validação fica com quem chama.
     pub fn definir(&mut self, acao: AcaoDeAtalho, combinacao: String) {
         match acao {
-            AcaoDeAtalho::AbrirIlha => self.abrir_ilha = combinacao,
             AcaoDeAtalho::AbrirJanelaPrincipal => self.abrir_janela_principal = combinacao,
         }
     }
 
-    /// Diz se outra ação já usa a mesma combinação. Duas ações com a mesma tecla disparariam juntas.
-    pub fn outra_acao_usa(&self, acao: AcaoDeAtalho, combinacao: &str) -> bool {
-        AcaoDeAtalho::TODAS
-            .iter()
-            .filter(|outra| **outra != acao)
-            .any(|outra| self.da_acao(*outra).eq_ignore_ascii_case(combinacao))
-    }
 }
 
 /// Confere o texto de uma combinação: pelo menos um modificador e exatamente uma tecla comum.
@@ -84,14 +74,6 @@ mod testes {
     #[test]
     fn duas_teclas_comuns_sao_recusadas() {
         assert!(validar_combinacao("Ctrl+K+L").is_err());
-    }
-
-    #[test]
-    fn combinacao_repetida_entre_acoes_e_detectada() {
-        let mut atalhos = AtalhosDoApp::default();
-        atalhos.definir(AcaoDeAtalho::AbrirJanelaPrincipal, "Ctrl+Alt+Space".into());
-        assert!(atalhos.outra_acao_usa(AcaoDeAtalho::AbrirIlha, "ctrl+alt+space"));
-        assert!(!atalhos.outra_acao_usa(AcaoDeAtalho::AbrirIlha, "Ctrl+Alt+J"));
     }
 
     #[test]

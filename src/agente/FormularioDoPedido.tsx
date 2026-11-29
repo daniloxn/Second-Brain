@@ -70,13 +70,13 @@ export function FormularioDoPedido({ cofre, desativado, aoEnviar, pedidoInicial,
 
   return (
     <>
-      <label className="planejar-antes">
+      {!compacto && <label className="planejar-antes">
         <span>Modo</span>
         <select value={modo} disabled={desativado} onChange={(evento) => aoMudarModo(evento.target.value as ModoDeExecucao)}>
           {ROTULOS_DOS_MODOS.map((item) => <option key={item.valor} value={item.valor}>{item.rotulo}</option>)}
         </select>
-      </label>
-      <AnexosDoPedido
+      </label>}
+      {!compacto && <AnexosDoPedido
         cofre={cofre}
         anexos={anexos}
         pastaDeDestino={pastaDeDestino}
@@ -84,7 +84,7 @@ export function FormularioDoPedido({ cofre, desativado, aoEnviar, pedidoInicial,
         aoAnexar={acrescentarAnexos}
         aoRemoverAnexo={(caminho) => setAnexos((anteriores) => anteriores.filter((anexo) => anexo.caminhoRelativo !== caminho))}
         aoDefinirPastaDeDestino={setPastaDeDestino}
-      />
+      />}
       <form className="formulario-pedido" onSubmit={aoEnviarFormulario}>
         <textarea
           className="campo"

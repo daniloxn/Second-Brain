@@ -39,6 +39,10 @@ pub(crate) fn montar_arvore(caminho: &Path, profundidade: u8) -> Result<NoArvore
             if nome_da_entrada.starts_with('.') {
                 continue;
             }
+            // Conteúdo legado permanece no disco, mas não faz parte da navegação de notas.
+            if ["_sistema", "_segredos", "tarefas", "projetos", "documentos", "prompts", "skills", "AGENTS.md"].contains(&nome_da_entrada.as_str()) {
+                continue;
+            }
             filhos.push(montar_arvore(&entrada.path(), profundidade - 1)?);
         }
         filhos.sort_by(|a, b| b.pasta.cmp(&a.pasta).then_with(|| a.nome.cmp(&b.nome)));

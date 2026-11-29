@@ -1,0 +1,54 @@
+/* Espaço de trabalho de notas: trilho, arquivos, editor e grafo plano. */
+.app-notas { grid-template-columns: 56px 254px minmax(0, 1fr); background: var(--color-background); }
+.barra-lateral-notas { align-items: center; padding: 18px 7px; background: #131314; }
+.barra-lateral-notas .barra-lateral-topo { padding: 0 0 24px; }
+.barra-lateral-notas .barra-lateral-marca { padding: 0; font-size: 13px; letter-spacing: -.08em; }
+.barra-lateral-cofre { display: grid; place-items: center; width: 35px; height: 35px; margin-bottom: 20px; border-radius: 9px; background: var(--color-muted); font-weight: 700; }
+.barra-lateral-notas .barra-lateral-lista { width: 100%; }
+.barra-lateral-notas .barra-lateral-item { justify-content: center; padding: 11px; }
+.app-notas .explorador { background: var(--color-card); }
+.app-notas .principal { background: var(--color-background); }
+.app-notas .conteudo { padding: 0; }
+.app-notas .pagina { padding: 34px 42px 60px; }
+.app-notas .pagina .notas-colunas { display: block; }
+.app-notas .notas-lateral { display: none; }
+.app-notas .grade-de-notas { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--color-border); }
+.app-notas .cartao-de-nota { min-height: 0; border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; background: transparent; padding: 13px 10px; }
+.app-notas .cartao-de-nota:hover { background: var(--color-muted); }
+.app-notas .cartao-de-nota-topo { display: none; }
+.app-notas .cartao-de-nota-titulo { font-size: 14px; }
+.app-notas .cartao-de-nota-caminho { font-size: 11px; }
+.grafo-de-notas { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.grafo-de-notas-cabecalho { display: flex; align-items: end; justify-content: space-between; gap: 18px; padding: 28px 32px 20px; border-bottom: 1px solid var(--color-border); }
+.grafo-de-notas-cabecalho h1 { font: 600 25px var(--font-titulo); letter-spacing: -.04em; }
+.grafo-de-notas-cabecalho p { margin: 4px 0 0; color: var(--color-muted-foreground); font-size: 12px; }
+.grafo-de-notas-busca { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-muted-foreground); }
+.grafo-de-notas-busca input { width: 170px; border: 0; outline: 0; background: transparent; color: var(--color-foreground); font: inherit; }
+.grafo-de-notas-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 220px; flex: 1; min-height: 0; }
+.grafo-de-notas-quadro { min-height: 0; overflow: hidden; }
+.grafo-de-notas-quadro svg { width: 100%; height: 100%; }
+.grafo-de-notas .ligacao { stroke: #56565c; stroke-width: 1; opacity: .55; }
+.grafo-de-notas .ligacao.destacada { stroke: var(--color-primary); opacity: 1; stroke-width: 1.5; }
+.grafo-no { cursor: pointer; fill: var(--color-primary); }
+.grafo-no circle { stroke: var(--color-background); stroke-width: 2; }
+.grafo-no text { fill: var(--color-foreground); font: 12px var(--font-sans); paint-order: stroke; stroke: var(--color-background); stroke-width: 3px; }
+.grafo-no-apagado { opacity: .15; }
+.grafo-no-selecionado circle { fill: #fff; stroke: #777; }
+.grafo-de-notas-lista { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--color-border); }
+.grafo-de-notas-lista h2 { padding: 16px; font: 600 13px var(--font-titulo); }
+.grafo-de-notas-itens { flex: 1; overflow: auto; }
+.grafo-de-notas-itens button { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 9px 16px; border: 0; background: transparent; color: var(--color-foreground); text-align: left; cursor: pointer; }
+.grafo-de-notas-itens button:hover, .grafo-de-notas-itens button[aria-current] { background: var(--color-muted); }
+.grafo-de-notas-itens small, .grafo-de-notas-detalhe span { color: var(--color-muted-foreground); }
+.grafo-de-notas-detalhe { display: flex; flex-direction: column; align-items: start; gap: 8px; padding: 16px; border-top: 1px solid var(--color-border); }
+.grafo-de-notas-vazio { margin: auto; text-align: center; color: var(--color-muted-foreground); }
+.grafo-de-notas-vazio h2 { color: var(--color-foreground); margin-top: 16px; }
+@media (max-width: 760px) {
+  .app-notas { grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .app-notas .barra-lateral { grid-row: 1; }
+  .app-notas .explorador { display: none; }
+  .app-notas .principal { grid-column: 2; grid-row: 1; }
+  .app-notas .pagina { padding: 20px 16px; }
+  .grafo-de-notas-corpo { grid-template-columns: minmax(0, 1fr); }
+  .grafo-de-notas-lista { display: none; }
+}

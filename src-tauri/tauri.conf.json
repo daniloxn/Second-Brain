@@ -14,29 +14,12 @@
     "windows": [
       {
         "label": "main",
-        "visible": false,
+        "visible": true,
         "title": "Segundo Cérebro",
         "width": 1200,
         "height": 800,
         "minWidth": 480,
         "minHeight": 480
-      },
-      {
-        "label": "ilha",
-        "title": "Segundo Cérebro · Chat",
-        "url": "index.html?ilha",
-        "width": 248,
-        "height": 36,
-        "visible": false,
-        "decorations": false,
-        "transparent": true,
-        "backgroundColor": "#00000000",
-        "shadow": false,
-        "alwaysOnTop": true,
-        "skipTaskbar": true,
-        "resizable": false,
-        "maximizable": false,
-        "focus": false
       }
     ],
     "security": {

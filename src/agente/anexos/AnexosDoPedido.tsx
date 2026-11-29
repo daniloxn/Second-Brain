@@ -72,7 +72,7 @@ export function AnexosDoPedido({ cofre, anexos, pastaDeDestino, desativado, aoAn
           ))}
         </ul>
       )}
-      {erro && <p role="alert" className="ilha-erro">{erro}</p>}
+      {erro && <p role="alert" className="erro">{erro}</p>}
     </div>
   );
 }

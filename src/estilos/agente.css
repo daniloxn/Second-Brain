@@ -261,3 +261,75 @@
     height: 70vh;
   }
 }
+
+/* A conversa agora vive na página do agente; o histórico permanece visível ao lado. */
+.tela-do-agente { container-type: inline-size; }
+.tela-do-agente .agente-colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+  gap: 16px;
+  align-items: start;
+}
+
+.agente-painel-conversa {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: clamp(480px, calc(100vh - 220px), 760px);
+  min-width: 0;
+}
+
+.agente-topo-conversa { margin-bottom: 0; }
+.agente-rolagem-conversa { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.agente-painel-historico { max-height: clamp(480px, calc(100vh - 220px), 760px); overflow-y: auto; }
+
+.tela-do-agente .seletor-provedor span,
+.tela-do-agente .planejar-antes span { color: var(--color-muted-foreground); font-size: 11px; }
+.tela-do-agente .seletor-provedor select,
+.tela-do-agente .planejar-antes select {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-muted);
+  color: var(--color-foreground);
+  padding: 7px 9px;
+  font: inherit;
+  font-size: 12px;
+}
+.tela-do-agente .planejar-antes { display: flex; align-items: center; gap: 8px; }
+.tela-do-agente .anexos-do-pedido { display: flex; flex-direction: column; gap: 7px; }
+.tela-do-agente .anexos-do-pedido-botoes,
+.tela-do-agente .aprovacao-de-edicao-botoes { display: flex; gap: 7px; flex-wrap: wrap; }
+.tela-do-agente .anexos-do-pedido-lista { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.tela-do-agente .anexo-botao,
+.tela-do-agente .anexo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-muted);
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 11px;
+}
+.tela-do-agente .anexo-botao { cursor: pointer; }
+.tela-do-agente .anexo-botao:disabled { opacity: 0.5; cursor: default; }
+.tela-do-agente .anexo-chip button { display: grid; place-items: center; padding: 2px; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.tela-do-agente .aprovacao-de-edicao { display: flex; flex-direction: column; gap: 9px; padding: 12px; border: 1px solid var(--color-border); border-radius: 10px; list-style: none; }
+.tela-do-agente .aprovacao-de-edicao-resumo { overflow-wrap: anywhere; }
+
+@media (max-width: 1050px) {
+  .tela-do-agente .agente-colunas { grid-template-columns: minmax(0, 1fr); }
+  .agente-painel-historico { max-height: none; }
+}
+
+@container (max-width: 820px) {
+  .tela-do-agente .agente-colunas { grid-template-columns: minmax(0, 1fr); }
+  .agente-painel-historico { max-height: none; }
+}
+
+@media (max-width: 600px) {
+  .agente-topo-conversa { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .tela-do-agente .seletor-provedor { width: 100%; justify-content: space-between; }
+}

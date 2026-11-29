@@ -1,4 +1,4 @@
-//! Leitura das notas do cofre para o grafo: acha os arquivos .md, descarta os de sistema
+//! Leitura das notas do cofre para o grafo: acha os arquivos .md, descarta os legados e de sistema
 //! e extrai os wikilinks de cada um. Não monta ligações nem posições.
 
 use super::contrato::TipoDoNo;
@@ -12,15 +12,12 @@ use std::fs;
 use std::path::Path;
 
 /// Pastas do app que guardam configuração e segredos. Nunca aparecem no grafo.
-const PASTAS_DE_SISTEMA_FORA_DO_GRAFO: [&str; 2] = ["_sistema", "_segredos"];
-
-/// Pasta cujos arquivos são tarefas.
-const PASTA_DAS_TAREFAS: &str = "tarefas";
+const PASTAS_DE_SISTEMA_FORA_DO_GRAFO: [&str; 7] = ["_sistema", "_segredos", "tarefas", "projetos", "documentos", "prompts", "skills"];
 
 /// Regras dos agentes que cofres antigos guardam na raiz. É arquivo de sistema, não nota.
 const NOME_DO_ARQUIVO_DE_REGRAS_NA_RAIZ: &str = "AGENTS";
 
-/// Todas as notas e tarefas do cofre, já lidas, em ordem alfabética do nome (e do caminho, no empate).
+/// Todas as notas do cofre, já lidas, em ordem alfabética do nome (e do caminho, no empate).
 pub(crate) fn ler_notas_do_cofre(raiz_do_cofre: &Path) -> Vec<NotaLidaParaOGrafo> {
     let mut caminhos_das_notas = Vec::new();
     coletar_caminhos_de_notas(raiz_do_cofre, PROFUNDIDADE_DE_BUSCA_DE_NOTAS, &mut caminhos_das_notas);
@@ -35,7 +32,7 @@ pub(crate) fn ler_notas_do_cofre(raiz_do_cofre: &Path) -> Vec<NotaLidaParaOGrafo
             }
             Some(NotaLidaParaOGrafo {
                 caminho: texto_para_frontend(caminho),
-                tipo: tipo_da_nota(&pasta),
+                tipo: TipoDoNo::Nota,
                 alvos_dos_wikilinks: ler_alvos_dos_wikilinks(caminho),
                 nome,
                 pasta,
@@ -68,15 +65,6 @@ fn e_arquivo_de_sistema(pasta_relativa: &str, nome_da_nota: &str) -> bool {
     let primeiro_nivel = primeiro_nivel_da_pasta(pasta_relativa);
     PASTAS_DE_SISTEMA_FORA_DO_GRAFO.contains(&primeiro_nivel)
         || (pasta_relativa.is_empty() && nome_da_nota == NOME_DO_ARQUIVO_DE_REGRAS_NA_RAIZ)
-}
-
-/// Tarefa se está dentro de `tarefas/`; nota em qualquer outro lugar.
-fn tipo_da_nota(pasta_relativa: &str) -> TipoDoNo {
-    if primeiro_nivel_da_pasta(pasta_relativa) == PASTA_DAS_TAREFAS {
-        TipoDoNo::Tarefa
-    } else {
-        TipoDoNo::Nota
-    }
 }
 
 /// Alvos de todos os wikilinks do arquivo. Arquivo grande demais ou ilegível entra no grafo sem links.
@@ -112,11 +100,4 @@ mod testes {
         assert!(!e_arquivo_de_sistema("", "ideia"));
     }
 
-    #[test]
-    fn so_o_que_esta_em_tarefas_e_tarefa() {
-        assert_eq!(tipo_da_nota("tarefas"), TipoDoNo::Tarefa);
-        assert_eq!(tipo_da_nota("tarefas/arquivadas"), TipoDoNo::Tarefa);
-        assert_eq!(tipo_da_nota("notas/tarefas"), TipoDoNo::Nota);
-        assert_eq!(tipo_da_nota(""), TipoDoNo::Nota);
-    }
 }

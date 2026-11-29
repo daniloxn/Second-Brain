@@ -11,14 +11,11 @@ pub fn atalhos_do_app(app: tauri::AppHandle) -> Result<AtalhosDoApp, String> {
     Ok(ler_configuracao(&app)?.atalhos)
 }
 
-/// Troca a combinação de uma ação. Recusa combinação inválida ou já usada por outra ação.
+/// Troca a combinação do atalho global após validar e registrar no sistema.
 #[tauri::command]
 pub fn definir_atalho(app: tauri::AppHandle, acao: AcaoDeAtalho, combinacao: String) -> Result<AtalhosDoApp, String> {
     let nova = validar_combinacao(&combinacao)?;
     let mut configuracao = ler_configuracao(&app)?;
-    if configuracao.atalhos.outra_acao_usa(acao, &nova) {
-        return Err("essa combinação já é usada por outra ação".into());
-    }
     let atual = configuracao.atalhos.da_acao(acao).to_string();
     trocar_atalho(&app, acao, &atual, &nova)?;
     configuracao.atalhos.definir(acao, nova);

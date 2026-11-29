@@ -43,7 +43,7 @@ export function CampoDeAtalho({ rotulo, combinacao, aoDefinir }: Props) {
       >
         {capturando ? "Pressione a combinação…" : combinacao}
       </button>
-      {erro && <p role="alert" className="ilha-erro">{erro}</p>}
+      {erro && <p role="alert" className="erro">{erro}</p>}
     </div>
   );
 }

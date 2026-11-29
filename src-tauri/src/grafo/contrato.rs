@@ -3,12 +3,11 @@
 
 use serde::Serialize;
 
-/// Tipo de um ponto do grafo. Tarefas são arquivos .md em `tarefas/`; o resto é nota.
+/// Tipo de um ponto do grafo. Todos os pontos representam notas Markdown.
 #[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum TipoDoNo {
     Nota,
-    Tarefa,
 }
 
 /// Uma nota ou tarefa no grafo, já com a posição no espaço 3D.

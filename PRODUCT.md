@@ -1,24 +1,17 @@
 # Segundo Cérebro
 
-## Platform
+## Plataforma
 
-web
+Aplicativo desktop Tauri com interface React, usado no Windows.
 
-Interface React em aplicativo desktop Tauri, atualmente usado no Windows.
+## Propósito
 
-## Product Purpose
+Escrever, ler e conectar notas Markdown de um cofre local. A experiência usa a navegação por arquivos e os wikilinks familiares do Obsidian, com um grafo simples inspirado na exploração de relações da skill Graphify.
 
-Organizar um cofre local de notas, tarefas, documentos e projetos por interface
-direta e conversa com um agente. O usuário pediu acesso ao chat em uma ilha no
-topo da tela, inspirada no Coucou.
+## Capacidades
 
-## Capabilities and Constraints
+Abrir uma pasta existente, criar um cofre, listar e pesquisar notas, editar e salvar Markdown, seguir wikilinks, ver backlinks e explorar o grafo. Arquivos permanecem na pasta do usuário. Pastas legadas de módulos removidos não são apagadas.
 
-Preservar o executor do agente, streaming, escolha de provedor e histórico com
-desfazer. Os arquivos permanecem no cofre local. Não expor segredos ao agente.
-O usuário confirmou: chat na ilha e demais ferramentas na janela principal.
+## Identidade
 
-## Brand Commitments
-
-Nome Segundo Cérebro, interface em português e referência Dynamic Island/Coucou
-para o acesso compacto ao chat. Demais telas mantêm a identidade existente.
+Nome Segundo Cérebro, interface em português e paleta escura neutra.
