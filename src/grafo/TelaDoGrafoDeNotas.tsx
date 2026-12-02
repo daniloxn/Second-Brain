@@ -143,7 +143,7 @@ export function TelaDoGrafoDeNotas({
 
   useEffect(() => {
     cenaRef.current?.aplicarFiltroDeBusca(busca, estrelaSelecionada);
-  }, [busca, estrelaSelecionada]);
+  }, [busca, estrelaSelecionada, grafo]);
 
   useEffect(() => {
     cenaRef.current?.atualizarCores(coresPersonalizadas);

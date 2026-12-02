@@ -21,7 +21,7 @@ const SHADER_VERTICE_ESPACO_TEMPO = /* glsl */ `
     // RingGeometry nasce no plano XY; giramos para o plano XZ e afundamos o funil gravitacional em -Y.
     float r = length(pos.xy);
     float poco = -26.0 / pow(max(r * 0.22, 1.6), 1.05) + 2.8;
-    float atenua = smoothstep(raioExterno, raioInterno + 14.0, r);
+    float atenua = 1.0 - smoothstep(raioInterno + 14.0, raioExterno, r);
     vec3 mundoLocal = vec3(pos.x, poco * atenua - 3.0, pos.y);
     vPosicaoLocal = mundoLocal;
     vRaio = r;
@@ -53,13 +53,13 @@ const SHADER_FRAGMENTO_ESPACO_TEMPO = /* glsl */ `
     float onda = 0.85 + 0.15 * sin(r * 0.22 - tempo * 0.6);
 
     float mascaraInterna = smoothstep(raioInterno + 2.5, raioInterno + 13.0, r);
-    float mascaraExterna = 1.0 - smoothstep(raioExterno * 0.42, raioExterno * 0.95, r);
+    float mascaraExterna = 1.0 - smoothstep(raioExterno * 0.22, raioExterno * 0.57, r);
     float intensidade = max(aneis, meridianos) * mascaraInterna * mascaraExterna * onda;
 
     if (intensidade < 0.004) discard;
 
     vec3 corMalha = mix(vec3(0.76, 0.58, 0.40), vec3(0.32, 0.42, 0.56), smoothstep(16.0, 58.0, r));
-    gl_FragColor = vec4(corMalha, intensidade * 0.105);
+    gl_FragColor = vec4(corMalha, intensidade * 0.012);
   }
 `;
 

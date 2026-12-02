@@ -1,12 +1,13 @@
 // Buraco negro central em 3D com esfera oclusora do horizonte de eventos e campo de lente gravitacional.
 // Respeita o raio do núcleo enviado pelo backend para não sobrepor nenhuma estrela de nota.
 
-import { BackSide, Mesh, MeshBasicMaterial, NormalBlending, ShaderMaterial, SphereGeometry } from "three";
+import { BackSide, Mesh, MeshBasicMaterial, NormalBlending, ShaderMaterial, SphereGeometry, type Object3D } from "three";
 import { SHADER_FRAGMENTO_BURACO_NEGRO, SHADER_VERTICE_BURACO_NEGRO } from "./buracoNegroShader";
 import type { VolumeDaGalaxia } from "./contratoGrafo";
+import { criarPoeiraDeAcrecao3D } from "./poeiraDeAcrecao3D";
 
 export interface BuracoNegro3D {
-  objetos: Mesh[];
+  objetos: Object3D[];
   animar: (tempoEmSegundos: number) => void;
   destruir: () => void;
 }
@@ -31,6 +32,7 @@ export function criarBuracoNegro3D(volume: VolumeDaGalaxia): BuracoNegro3D {
     uniforms: {
       tempo: { value: 0 },
       raioCampo: { value: raioCampo },
+      raioSombra: { value: RAIO_ESFERA_OCLUSORA },
       raioSchwarzschild: { value: RAIO_SCHWARZSCHILD },
       raioInternoDisco: { value: RAIO_ESFERA_OCLUSORA * 0.94 },
       raioExternoDisco: { value: raioCampo * 0.95 },
@@ -42,21 +44,25 @@ export function criarBuracoNegro3D(volume: VolumeDaGalaxia): BuracoNegro3D {
     depthTest: false,
     side: BackSide,
     blending: NormalBlending,
+    premultipliedAlpha: true,
   });
   const campoGravitacional = new Mesh(geometriaCampo, materialCampo);
   campoGravitacional.renderOrder = 1;
   campoGravitacional.frustumCulled = false;
+  const poeira = criarPoeiraDeAcrecao3D();
 
   return {
-    objetos: [esferaOclusora, campoGravitacional],
+    objetos: [esferaOclusora, campoGravitacional, poeira.pontosDaPoeira],
     animar(tempoEmSegundos) {
       materialCampo.uniforms.tempo.value = tempoEmSegundos;
+      poeira.animar(tempoEmSegundos);
     },
     destruir() {
       geometriaOclusora.dispose();
       materialOclusor.dispose();
       geometriaCampo.dispose();
       materialCampo.dispose();
+      poeira.destruir();
     },
   };
 }

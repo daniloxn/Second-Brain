@@ -1,5 +1,15 @@
 # Registro de bugs
 
+## A órbita automática girava a vista inteira do grafo — 2026-11-30
+
+**Ambiente, sintoma e reprodução.** Abra o grafo com um cofre de notas no aplicativo Tauri. Deixe a órbita ativa e mantenha o ponteiro fora das estrelas por alguns segundos. O fundo, o buraco negro e as notas mudavam de perspectiva juntos, dando a impressão de que a tela girava.
+
+**Causa confirmada.** A animação acionava `OrbitControls.autoRotate` em [cenaDoUniverso.ts](../src/grafo/cenaDoUniverso.ts). Esse controle gira a câmera. As estrelas e as ligações mantinham suas posições no mundo.
+
+**Correção.** A câmera fica fixa durante a animação automática. Notas, planetas e ligações orbitam em um grupo, com seleção e projeção dos títulos nas posições exibidas. A busca mira a posição atual da estrela e a atualização do cofre preserva a fase da órbita. A navegação manual continua em [cameraDoUniverso.ts](../src/grafo/cameraDoUniverso.ts), a seleção em [ponteiroDoUniverso.ts](../src/grafo/ponteiroDoUniverso.ts) e os títulos em [rotulosDoUniverso.ts](../src/grafo/rotulosDoUniverso.ts). A composição ganhou [rastros orbitais](../src/grafo/rastrosOrbitais3D.ts), [nebulosa escura](../src/grafo/cosmosFundo3D.ts), um [anel luminoso e disco estratificado](../src/grafo/buracoNegroShader.ts) e [poeira de acreção](../src/grafo/poeiraDeAcrecao3D.ts).
+
+**Validação.** `npm run build`, `cargo check` e `git diff --check` passaram. No Chromium com WebGL e um cofre simulado de 66 notas, a composição foi conferida em 1280 × 900 e 440 × 840. O teste da cena confirmou posição e alvo da câmera fixos enquanto as estrelas e os títulos avançam, pausa, hover, clique, duplo clique, foco na posição em órbita, arraste, zoom, retorno ao núcleo, restauração da fase ao recriar a cena e movimento reduzido. Pendentes a conferência na janela nativa do Tauri e o desempenho com cofres grandes.
+
 ## Alterações externas na pasta não atualizavam o app em tempo real — 2026-11-28
 
 **Sintoma e reprodução.** Ao apagar, criar ou editar arquivos diretamente na pasta aberta fora do aplicativo (pelo explorador do sistema ou por agentes externos), a árvore lateral, a nota aberta, os backlinks e o universo 3D continuavam exibindo os dados antigos até que uma alteração fosse feita dentro do próprio app ou a pasta fosse reaberta.

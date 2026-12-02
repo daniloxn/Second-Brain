@@ -14,6 +14,7 @@ export const SHADER_VERTICE_BURACO_NEGRO = /* glsl */ `
 export const SHADER_FRAGMENTO_BURACO_NEGRO = /* glsl */ `
   uniform float tempo;
   uniform float raioCampo;
+  uniform float raioSombra;
   uniform float raioSchwarzschild;
   uniform float raioInternoDisco;
   uniform float raioExternoDisco;
@@ -91,7 +92,7 @@ export const SHADER_FRAGMENTO_BURACO_NEGRO = /* glsl */ `
 
     vec3 p = ro + rd * tEntrada;
     vec3 v = rd;
-    vec3 normalDisco = normalize(vec3(0.11, 1.0, -0.07));
+    vec3 normalDisco = normalize(vec3(0.19, 1.0, -0.15));
     vec3 eixoU = normalize(cross(normalDisco, vec3(0.0, 0.0, 1.0)));
     vec3 eixoW = normalize(cross(normalDisco, eixoU));
 
@@ -130,22 +131,25 @@ export const SHADER_FRAGMENTO_BURACO_NEGRO = /* glsl */ `
       float rDisco = length(pPlano);
 
       if (rDisco > raioInternoDisco * 0.85 && rDisco < raioExternoDisco) {
-        float espessura = 0.16 + 0.022 * rDisco;
+        float espessura = 0.095 + 0.014 * rDisco;
         if (abs(dPlano) < espessura * 2.5) {
           float perfilVertical = exp(-(dPlano * dPlano) / (espessura * espessura));
           float u = dot(pPlano, eixoU);
           float w = dot(pPlano, eixoW);
           float angulo = atan(w, u);
-          float rotacaoKepler = tempo * (2.8 / pow(max(rDisco * 0.16, 0.35), 1.15));
+          float rotacaoKepler = tempo * (0.92 / pow(max(rDisco * 0.16, 0.35), 1.15));
           float fase = angulo + rotacaoKepler;
 
           float faixaRadial = smoothstep(raioInternoDisco * 0.86, raioInternoDisco * 1.14, rDisco)
                             * (1.0 - smoothstep(raioExternoDisco * 0.52, raioExternoDisco, rDisco));
 
-          float aneisFinos = pow(0.5 + 0.5 * sin(rDisco * 3.1 - fase * 1.5), 1.6);
+          float ondulacao = ruido3D(vec3(cos(fase * 2.0), sin(fase * 2.0), rDisco * 0.35));
+          float aneisFinos = pow(0.5 + 0.5 * sin(rDisco * 8.5 + ondulacao * 5.0), 2.1);
           vec3 coordRuido = vec3(cos(fase) * rDisco * 0.28, dPlano * 1.5, sin(fase) * rDisco * 0.28);
-          float turbulencia = fbm3D(coordRuido + vec3(rDisco * 0.22, 0.0, -tempo * 0.14));
-          float densidade = perfilVertical * faixaRadial * (0.28 + 0.72 * turbulencia) * (0.45 + 0.55 * aneisFinos);
+          float turbulencia = fbm3D(coordRuido + vec3(rDisco * 0.22, 0.0, -tempo * 0.06));
+          float graos = pow(ruido3D(vec3(cos(fase) * rDisco * 20.0, rDisco * 9.0, sin(fase) * rDisco * 20.0)), 5.0);
+          float densidade = perfilVertical * faixaRadial * (0.18 + turbulencia * 0.8)
+                          * (0.30 + aneisFinos * 0.70 + graos * 1.15);
 
           if (densidade > 0.004) {
             float fracaoRaio = clamp((rDisco - raioInternoDisco) / (raioExternoDisco - raioInternoDisco), 0.0, 1.0);
@@ -160,9 +164,9 @@ export const SHADER_FRAGMENTO_BURACO_NEGRO = /* glsl */ `
             corDisco = mix(corDisco, corFria, smoothstep(0.40, 1.0, fracaoRaio));
             corDisco = mix(corDisco, vec3(0.86, 0.93, 1.0), clamp(doppler * 0.28, 0.0, 0.28));
 
-            float ganhoDoppler = pow(clamp(1.0 + doppler * 0.48, 0.35, 1.55), 1.5);
-            float brilhoInterno = mix(1.35, 0.32, pow(fracaoRaio, 0.62));
-            vec3 emissao = corDisco * densidade * ganhoDoppler * brilhoInterno * dt * 0.95;
+            float ganhoDoppler = pow(clamp(1.0 + doppler * 0.58, 0.35, 1.60), 1.7);
+            float brilhoInterno = mix(3.35, 0.55, pow(fracaoRaio, 0.58));
+            vec3 emissao = corDisco * densidade * ganhoDoppler * brilhoInterno * dt;
 
             luzAcumulada += transmitancia * emissao;
             transmitancia *= exp(-densidade * dt * 1.05);
@@ -172,30 +176,38 @@ export const SHADER_FRAGMENTO_BURACO_NEGRO = /* glsl */ `
       }
     }
 
-    // Sombra absoluta do horizonte de eventos: mantém apenas a porção frontal do disco que cruza na frente.
-    if (capturado) {
-      gl_FragColor = vec4(luzAcumulada, 1.0);
-      return;
-    }
+    // O raio de impacto mantém um contorno estreito mesmo quando a marcha termina perto da órbita crítica.
+    vec3 impacto = cross(rd, cross(ro, rd));
+    float raioAparente = length(impacto);
+    float bordaSombra = raioAparente - raioSombra;
+    float larguraPixel = max(fwidth(raioAparente), 0.01);
+    float distanciaAnel = (bordaSombra - 0.38) / (0.18 + larguraPixel * 0.4);
+    float distanciaHalo = (bordaSombra - 0.46) * 1.15;
+    float anelAparente = exp(-distanciaAnel * distanciaAnel);
+    float haloAparente = exp(-distanciaHalo * distanciaHalo);
+    vec3 direcaoImpacto = impacto / max(raioAparente, 0.001);
+    float texturaAnel = ruido3D(direcaoImpacto * 53.0 + vec3(0.0, tempo * 0.17, 0.0));
+    vec3 luzAnelAparente = vec3(1.0, 0.79, 0.54)
+      * (anelAparente * (0.7 + texturaAnel * 1.35) + haloAparente * 0.21);
 
-    // Anel de fótons fino e nítido logo fora da sombra (luz orbitando o horizonte de eventos).
     float raioFotons = raioSchwarzschild * 1.54;
     float distFoton = abs(menorRaio - raioFotons);
     float anelFotons = exp(-distFoton * distFoton * 16.0);
     float haloProximo = exp(-max(menorRaio - raioFotons, 0.0) * 1.35) * 0.14;
-    vec3 luzHorizonte = vec3(1.0, 0.91, 0.74) * (anelFotons * 1.25 + haloProximo);
+    vec3 luzHorizonte = vec3(1.0, 0.91, 0.74) * (anelFotons * 0.63 + haloProximo);
 
     float deflexao = length(v - rd);
-    float bordaSuave = smoothstep(raioCampo * 0.86, raioCampo * 0.46, menorRaio);
+    float bordaSuave = 1.0 - smoothstep(raioCampo * 0.46, raioCampo * 0.86, menorRaio);
     float pesoLente = smoothstep(0.06, 0.56, deflexao) * bordaSuave;
 
     // Distorção sutil do espaço-tempo e arcos estelares ao redor da sombra sem borda visível.
     vec3 brilhoLente = mix(vec3(0.22, 0.32, 0.52), vec3(0.88, 0.72, 0.50), anelFotons) * pesoLente * 0.11;
     vec3 estrelasCurvadas = estrelasLenteadas(v, pesoLente);
 
-    vec3 corSaida = luzAcumulada + (luzHorizonte * bordaSuave + brilhoLente + estrelasCurvadas) * transmitancia;
-    float opacidade = clamp((1.0 - transmitancia) + anelFotons * 0.95 * bordaSuave + pesoLente * 0.38, 0.0, 1.0);
-    if (opacidade < 0.003) discard;
+    vec3 corSaida = luzAcumulada + luzAnelAparente * transmitancia;
+    if (!capturado) corSaida += (luzHorizonte * bordaSuave + brilhoLente + estrelasCurvadas) * transmitancia;
+    float opacidade = capturado ? 1.0 : clamp(1.0 - transmitancia + anelFotons * 0.50 * bordaSuave + pesoLente * 0.22, 0.0, 1.0);
+    if (opacidade < 0.003 && max(corSaida.r, max(corSaida.g, corSaida.b)) < 0.003) discard;
 
     gl_FragColor = vec4(corSaida, opacidade);
   }

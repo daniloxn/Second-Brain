@@ -24,7 +24,7 @@ O app é um espaço de escrita local inspirado no Obsidian. O usuário abre uma 
 
 ## Cores
 
-Os tokens em `src/estilos/base.css` são a fonte de verdade de implementação. Fundo `#0e0e0f`, painel `#161617`, superfície `#1e1e20`, borda `#272729`, texto `#f2f2f3`, texto secundário `#9b9ba0`, acento `#d9d9dd` e erro `#e8837a`. Usar tons neutros fora do grafo, exceto erros. O grafo tem um universo pr?prio: vazio `#08090e`, estrelas `#a9c7e8`, nebulosa `#697bab`, acre??o `#e7bd8a`, luz `#fff0d8` e malha `#60738e`, definidos nos tokens `--universo-*`. Halos e poeira estelar s?o restritos ao cen?rio do grafo.
+Os tokens em `src/estilos/base.css` são a fonte de verdade de implementação. Fundo `#0e0e0f`, painel `#161617`, superfície `#1e1e20`, borda `#272729`, texto `#f2f2f3`, texto secundário `#9b9ba0`, acento `#d9d9dd` e erro `#e8837a`. Usar tons neutros fora do grafo, exceto erros. A paleta do universo usa vazio `#08090e`, estrelas `#a9c7e8`, nebulosa `#697bab`, acreção `#e7bd8a`, luz `#fff0d8` e malha `#60738e`, definidos nos tokens `--universo-*`. Halos e poeira estelar são restritos ao cenário do grafo.
 
 ## Tipografia e formas
 
@@ -42,7 +42,8 @@ Manrope Variable nos títulos; DM Sans Variable no corpo e nos controles. Corpo 
 
 - O editor salva com atraso, expõe o estado de salvamento e abre notas por padrão no modo leitura Markdown (com alternância para edição).
 - Wikilinks `[[nota]]` abrem a nota existente ou criam a nota alvo na raiz da pasta aberta. Backlinks mostram referências recebidas.
-- O universo 3D mostra notas da pasta escolhida e conexões vindas de wikilinks ao redor de um buraco negro central com lente gravitacional, anel de fótons e curvatura do espaço-tempo. Nós mais conectados crescem e se transformam de forma determinística em mini planetas 3D ou supernovas. Arraste orbita em todas as dimensões, botão direito desloca, roda e pinça ampliam, e teclado (`+`, `-`, `Home`/`R`, `Espaço`) controla a cena. A órbita automática pausa durante arraste, seleção ou hover; movimento reduzido inicia pausado.
+- O universo 3D mostra as notas da pasta escolhida e suas conexões ao redor de um buraco negro com sombra central, lente gravitacional, anel de fótons e disco de acreção dourado. A poeira e os rastros luminosos compõem o fundo. Nós mais conectados crescem e se transformam de forma determinística em mini planetas 3D ou supernovas.
+- Com a câmera fixa, as notas, suas conexões e as estrelas com rastros orbitam em torno do núcleo. A órbita pausa durante a navegação, a seleção ou ao passar o ponteiro sobre uma nota. A preferência por movimento reduzido inicia a animação pausada. Arrastar gira a câmera, o botão direito desloca a vista, e a roda e a pinça ajustam o zoom. No teclado, `+` e `-` ajustam o zoom, `Home` ou `R` centralizam a vista e `Espaço` alterna a pausa.
 - Configurações contêm o caminho do cofre, atualização e troca de pasta.
 - Estados vazios explicam a primeira ação possível. Textos da interface ficam em português.
 

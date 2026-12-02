@@ -1,13 +1,13 @@
 // Rótulos 2D projetados a partir das coordenadas 3D sobre planetas, supernovas e estrelas próximas.
 // Só atualiza posições enquanto a tecla de exibição estiver pressionada, sem interceptar cliques.
 
-import { Vector3, type Camera } from "three";
+import { Vector3, type Camera, type Matrix4 } from "three";
 import { calcularLimiarDeHub, classificarCorpoCeleste, type FormaCeleste } from "./aparenciaDoUniverso";
 import type { GrafoDoCofre } from "./contratoGrafo";
 
 export interface RotulosDoUniverso {
   definirVisivel: (visivel: boolean) => void;
-  atualizar: (camera: Camera, largura: number, altura: number) => void;
+  atualizar: (camera: Camera, transformacaoDasConstelacoes: Matrix4, largura: number, altura: number) => void;
   destruir: () => void;
 }
 
@@ -67,7 +67,7 @@ export function criarRotulosDoUniverso(recipiente: HTMLElement, grafo: GrafoDoCo
         for (const item of candidatos) item.elemento.style.opacity = "0";
       }
     },
-    atualizar(camera, largura, altura) {
+    atualizar(camera, transformacaoDasConstelacoes, largura, altura) {
       if (!visivel) return;
       ocupados.length = 0;
       let exibidos = 0;
@@ -77,7 +77,7 @@ export function criarRotulosDoUniverso(recipiente: HTMLElement, grafo: GrafoDoCo
           item.elemento.style.opacity = "0";
           continue;
         }
-        projetado.copy(item.posicaoAcima).project(camera);
+        projetado.copy(item.posicaoAcima).applyMatrix4(transformacaoDasConstelacoes).project(camera);
         if (projetado.z < -1 || projetado.z > 1) {
           item.elemento.style.opacity = "0";
           continue;

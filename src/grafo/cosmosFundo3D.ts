@@ -21,7 +21,7 @@ export interface CosmosFundo3D {
   destruir: () => void;
 }
 
-const QUANTIDADE_ESTRELAS_DISTANTES = 3600;
+const QUANTIDADE_ESTRELAS_DISTANTES = 7600;
 const CORES_ESPECTRAIS = ["#cfe2ff", "#eef3ff", "#fff1dc", "#a9c7e8", "#f7dec0", "#dce8ff"];
 
 const SHADER_VERTICE_ESTRELAS_FUNDO = /* glsl */ `
@@ -37,7 +37,7 @@ const SHADER_VERTICE_ESTRELAS_FUNDO = /* glsl */ `
     vCor = corEstrela;
     vBrilho = 0.80 + 0.20 * sin(tempo * 0.85 + fase);
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = clamp(tamanho * razaoPixel * (520.0 / max(-mv.z, 80.0)), 1.6, 8.5);
+    gl_PointSize = razaoPixel * clamp(tamanho * (510.0 / max(-mv.z, 80.0)), 1.7, 6.5);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -57,6 +57,7 @@ const SHADER_FRAGMENTO_ESTRELAS_FUNDO = /* glsl */ `
   }
 `;
 
+/** Recria o mesmo campo ao atualizar o grafo depois de uma alteração no cofre. */
 function criarGeradorComSemente(semente: number): () => number {
   let estado = semente;
   return () => {
@@ -67,19 +68,47 @@ function criarGeradorComSemente(semente: number): () => number {
   };
 }
 
-function criarTexturaNebulosa(corCss: string): CanvasTexture {
+/** Gera filamentos suaves em várias escalas, com as bordas das nuvens dissolvidas no fundo. */
+function criarTexturaNebulosa(sortear: () => number): CanvasTexture {
   const tamanho = 256;
   const tela = document.createElement("canvas");
   tela.width = tamanho;
   tela.height = tamanho;
   const contexto = tela.getContext("2d")!;
-  const metade = tamanho / 2;
-  const gradiente = contexto.createRadialGradient(metade, metade, 0, metade, metade, metade);
-  gradiente.addColorStop(0, corCss);
-  gradiente.addColorStop(0.35, corCss.replace(/[\d.]+\)$/, "0.35)"));
-  gradiente.addColorStop(1, "rgba(0, 0, 0, 0)");
-  contexto.fillStyle = gradiente;
-  contexto.fillRect(0, 0, tamanho, tamanho);
+  const pixels = contexto.createImageData(tamanho, tamanho);
+  const escalas = [4, 9, 20, 43, 88];
+  const nuvens = new Float32Array(tamanho * tamanho);
+
+  escalas.forEach((divisoes, oitava) => {
+    const passo = divisoes + 1;
+    const grade = Float32Array.from({ length: passo * passo }, sortear);
+    const peso = Math.pow(0.61, oitava);
+    for (let y = 0; y < tamanho; y++) {
+      const linha = y * divisoes / tamanho;
+      const yGrade = Math.floor(linha);
+      const dy = linha - yGrade;
+      const v = dy * dy * (3 - 2 * dy);
+      for (let x = 0; x < tamanho; x++) {
+        const coluna = x * divisoes / tamanho;
+        const xGrade = Math.floor(coluna);
+        const dx = coluna - xGrade;
+        const u = dx * dx * (3 - 2 * dx);
+        const canto = yGrade * passo + xGrade;
+        const superior = grade[canto] * (1 - u) + grade[canto + 1] * u;
+        const inferior = grade[canto + passo] * (1 - u) + grade[canto + passo + 1] * u;
+        nuvens[y * tamanho + x] += (superior * (1 - v) + inferior * v) * peso;
+      }
+    }
+  });
+
+  nuvens.forEach((densidade, indice) => {
+    const x = (indice % tamanho) * 2 / tamanho - 1;
+    const y = Math.floor(indice / tamanho) * 2 / tamanho - 1;
+    const borda = Math.max(0, 1 - x * x - y * y);
+    const filamento = Math.min(1, Math.max(0, (densidade - 0.92) * 2.8));
+    pixels.data.set([255, 255, 255, filamento * filamento * borda * borda * 255], indice * 4);
+  });
+  contexto.putImageData(pixels, 0, 0);
   return new CanvasTexture(tela);
 }
 
@@ -102,9 +131,9 @@ export function criarCosmosFundo3D(volume: VolumeDaGalaxia): CosmosFundo3D {
     posicoes.set([plano * Math.cos(angulo) * distancia, z * distancia, plano * Math.sin(angulo) * distancia], i * 3);
 
     const cor = new Color(CORES_ESPECTRAIS[Math.floor(sortear() * CORES_ESPECTRAIS.length)]);
-    const intensidade = 0.45 + Math.pow(sortear(), 1.4) * 0.75;
+    const intensidade = 0.31 + Math.pow(sortear(), 2.6) * 0.86;
     cores.set(cor.multiplyScalar(intensidade).toArray(), i * 3);
-    tamanhos[i] = 2.1 + Math.pow(sortear(), 2.8) * 4.8;
+    tamanhos[i] = 1.65 + Math.pow(sortear(), 3.6) * 4.9;
     fases[i] = sortear() * Math.PI * 2;
   }
 
@@ -130,28 +159,22 @@ export function criarCosmosFundo3D(volume: VolumeDaGalaxia): CosmosFundo3D {
   campoEstelar.renderOrder = 0;
   campoEstelar.frustumCulled = false;
 
-  const configuracaoNebulosas = [
-    { cor: "rgba(92, 114, 168, 1)", escala: volume.raio * 2.2, opacidade: 0.065 },
-    { cor: "rgba(214, 165, 108, 1)", escala: volume.raio * 1.4, opacidade: 0.045 },
-    { cor: "rgba(76, 98, 138, 1)", escala: volume.raio * 2.5, opacidade: 0.055 },
-    { cor: "rgba(148, 182, 224, 1)", escala: volume.raio * 1.8, opacidade: 0.04 },
-    { cor: "rgba(112, 98, 152, 1)", escala: volume.raio * 2.0, opacidade: 0.04 },
-  ];
-
-  const texturasNebulosas = configuracaoNebulosas.map((cfg) => criarTexturaNebulosa(cfg.cor));
-  const nebulosas = configuracaoNebulosas.map((cfg, indice) => {
+  const texturaNebulosa = criarTexturaNebulosa(criarGeradorComSemente(92017));
+  const nebulosas = Array.from({ length: 7 }, (_, indice) => {
     const material = new SpriteMaterial({
-      map: texturasNebulosas[indice],
+      map: texturaNebulosa,
+      color: new Color("#697bab").lerp(new Color("#a7a7af"), 0.65),
       transparent: true,
-      opacity: cfg.opacidade,
+      opacity: 0.016,
       depthWrite: false,
       blending: AdditiveBlending,
+      rotation: indice * 2.399963,
     });
     const sprite = new Sprite(material);
-    sprite.scale.setScalar(cfg.escala);
-    const raio = volume.raio * (0.35 + sortear() * 0.9);
-    const angulo = sortear() * Math.PI * 2;
-    sprite.position.set(Math.cos(angulo) * raio, (sortear() - 0.5) * volume.semiEspessura * 2.2, Math.sin(angulo) * raio);
+    const escala = volume.raio * 3.4;
+    sprite.scale.set(escala, escala * 0.74, 1);
+    const angulo = indice * 2.399963;
+    sprite.position.set(Math.cos(angulo) * volume.raio, Math.sin(angulo) * volume.raio, -volume.raio * (0.9 + indice * 0.12));
     sprite.renderOrder = 0;
     return { sprite, material };
   });
@@ -160,12 +183,11 @@ export function criarCosmosFundo3D(volume: VolumeDaGalaxia): CosmosFundo3D {
     objetos: [campoEstelar, ...nebulosas.map((n) => n.sprite)],
     animar(tempoEmSegundos) {
       materialEstrelas.uniforms.tempo.value = tempoEmSegundos;
-      campoEstelar.rotation.y = tempoEmSegundos * 0.0025;
     },
     destruir() {
       geometria.dispose();
       materialEstrelas.dispose();
-      texturasNebulosas.forEach((t) => t.dispose());
+      texturaNebulosa.dispose();
       nebulosas.forEach((n) => n.material.dispose());
     },
   };

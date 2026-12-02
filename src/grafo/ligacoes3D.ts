@@ -49,7 +49,7 @@ const SHADER_FRAGMENTO_LIGACOES = /* glsl */ `
     }
 
     vec3 corPadrao = vec3(0.54, 0.69, 0.88);
-    gl_FragColor = vec4(corPadrao * 0.75, 0.13 * perfil);
+    gl_FragColor = vec4(corPadrao * 0.75, 0.084 * perfil);
   }
 `;
 
