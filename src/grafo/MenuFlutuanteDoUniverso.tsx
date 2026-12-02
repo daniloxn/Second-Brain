@@ -100,7 +100,7 @@ export function MenuFlutuanteDoUniverso({
             <strong>{nomeDoCofre ?? "Nenhuma pasta aberta"}</strong>
             <span>
               {nomeDoCofre
-                ? `${nos.length} ${nos.length === 1 ? "corpo celeste" : "corpos celestes"} · ${quantidadeDeLigacoes} ${quantidadeDeLigacoes === 1 ? "conexão" : "conexões"}`
+                ? `${nos.length} ${nos.length === 1 ? "estrela" : "estrelas"} · ${quantidadeDeLigacoes} ${quantidadeDeLigacoes === 1 ? "conexão" : "conexões"}`
                 : "Escolha qualquer pasta com notas Markdown"}
             </span>
           </div>
@@ -221,7 +221,7 @@ export function MenuFlutuanteDoUniverso({
             </button>
           </div>
           <p className="universo-popup-atalho">
-            Segure <kbd>T</kbd> para ver títulos sobre os planetas
+            Segure <kbd>T</kbd> para ver títulos sobre as estrelas
           </p>
         </div>
       )}

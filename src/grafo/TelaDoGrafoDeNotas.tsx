@@ -1,5 +1,5 @@
-// Tela principal permanente do aplicativo: universo 3D com buraco negro, estrelas, mini planetas
-// e supernovas. Abre telas translúcidas por cima do cenário sem desmontar a cena WebGL.
+// Tela principal permanente do aplicativo: universo 3D com buraco negro (Home) e estrelas.
+// Abre telas translúcidas por cima do cenário sem desmontar a cena WebGL.
 
 import { useEffect, useRef, useState } from "react";
 import { FolderOpen } from "lucide-react";
@@ -8,6 +8,7 @@ import { buscarGrafoDoCofre } from "./chamadasGrafo";
 import { criarCenaDoUniverso, type CenaDoUniverso, type EstadoCameraUniverso } from "./cenaDoUniverso";
 import type { GrafoDoCofre } from "./contratoGrafo";
 import { MenuFlutuanteDoUniverso } from "./MenuFlutuanteDoUniverso";
+import type { AlvoDoUniverso } from "./ponteiroDoUniverso";
 import type { TelaSobreposta } from "./PainelSobrepostoDoUniverso";
 import "../estilos/grafo-universo.css";
 
@@ -22,11 +23,9 @@ interface Props {
   aoEscolherPasta: () => void;
 }
 
-interface DicaEstrela {
-  indice: number;
-  x: number;
-  y: number;
-}
+type DicaDoUniverso =
+  | { tipo: "estrela"; indice: number; x: number; y: number }
+  | { tipo: "buraco-negro"; x: number; y: number };
 
 const GRAFO_VAZIO: GrafoDoCofre = {
   nos: [],
@@ -50,12 +49,14 @@ export function TelaDoGrafoDeNotas({
   const [erro, setErro] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const [estrelaSelecionada, setEstrelaSelecionada] = useState<number | null>(null);
-  const [dica, setDica] = useState<DicaEstrela | null>(null);
+  const [dica, setDica] = useState<DicaDoUniverso | null>(null);
   const [pausado, setPausado] = useState(false);
 
   const recipiente = useRef<HTMLDivElement>(null);
   const cenaRef = useRef<CenaDoUniverso | null>(null);
   const pastaAnteriorRef = useRef<string | null>(pastaDoCofre);
+  const pastaAtualRef = useRef<string | null>(pastaDoCofre);
+  pastaAtualRef.current = pastaDoCofre;
   const cameraAnteriorRef = useRef<EstadoCameraUniverso | null>(null);
   const estrelaSelecionadaRef = useRef<number | null>(estrelaSelecionada);
   estrelaSelecionadaRef.current = estrelaSelecionada;
@@ -63,6 +64,10 @@ export function TelaDoGrafoDeNotas({
   grafoAtualRef.current = grafo;
   const aoAbrirNotaAtual = useRef(aoAbrirNota);
   aoAbrirNotaAtual.current = aoAbrirNota;
+  const aoAbrirTelaAtual = useRef(aoAbrirTela);
+  aoAbrirTelaAtual.current = aoAbrirTela;
+  const aoEscolherPastaAtual = useRef(aoEscolherPasta);
+  aoEscolherPastaAtual.current = aoEscolherPasta;
 
   useEffect(() => {
     if (!pastaDoCofre) {
@@ -115,11 +120,24 @@ export function TelaDoGrafoDeNotas({
         elemento,
         grafo,
         {
-          aoPassarSobreEstrela: (indice, x, y) => setDica(indice === null ? null : { indice, x, y }),
+          aoPassarSobreAlvo: (alvo: AlvoDoUniverso | null, x: number, y: number) => {
+            if (!alvo) {
+              setDica(null);
+            } else if (alvo.tipo === "buraco-negro") {
+              setDica({ tipo: "buraco-negro", x, y });
+            } else {
+              setDica({ tipo: "estrela", indice: alvo.indice, x, y });
+            }
+          },
           aoSelecionarEstrela: (indice) => setEstrelaSelecionada(indice),
           aoAbrirEstrela: (indice) => {
             const no = grafo.nos[indice];
             if (no) aoAbrirNotaAtual.current(no.caminho);
+          },
+          aoAbrirHome: () => {
+            setDica(null);
+            if (pastaAtualRef.current) aoAbrirTelaAtual.current("arquivos");
+            else aoEscolherPastaAtual.current();
           },
         },
         cameraAnteriorRef.current,
@@ -149,7 +167,7 @@ export function TelaDoGrafoDeNotas({
     cenaRef.current?.atualizarCores(coresPersonalizadas);
   }, [coresPersonalizadas, grafo]);
 
-  // Exibe os títulos acima dos planetas e estrelas enquanto o usuário segura a tecla T.
+  // Exibe os títulos acima do centro Home e das estrelas enquanto o usuário segura a tecla T.
   useEffect(() => {
     if (sobreposicaoAberta) {
       cenaRef.current?.definirTitulosVisiveis(false);
@@ -203,7 +221,7 @@ export function TelaDoGrafoDeNotas({
   }
 
   const grafoSeguro = grafo ?? GRAFO_VAZIO;
-  const noDaDica = dica ? grafoSeguro.nos[dica.indice] : null;
+  const noDaDica = dica?.tipo === "estrela" ? grafoSeguro.nos[dica.indice] : null;
 
   return (
     <div
@@ -241,7 +259,14 @@ export function TelaDoGrafoDeNotas({
         </div>
       )}
 
-      {!sobreposicaoAberta && dica && noDaDica && (
+      {!sobreposicaoAberta && dica && dica.tipo === "buraco-negro" && (
+        <div className="universo-dica" style={{ left: dica.x + 16, top: dica.y + 16 }}>
+          <strong>Home</strong>
+          <span>{pastaDoCofre ? "Abrir notas e arquivos" : "Selecionar pasta"}</span>
+        </div>
+      )}
+
+      {!sobreposicaoAberta && dica && dica.tipo === "estrela" && noDaDica && (
         <div className="universo-dica" style={{ left: dica.x + 16, top: dica.y + 16 }}>
           <strong>{noDaDica.nome}</strong>
           <span>

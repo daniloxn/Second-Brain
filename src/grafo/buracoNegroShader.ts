@@ -13,6 +13,7 @@ export const SHADER_VERTICE_BURACO_NEGRO = /* glsl */ `
 
 export const SHADER_FRAGMENTO_BURACO_NEGRO = /* glsl */ `
   uniform float tempo;
+  uniform float destaque;
   uniform float raioCampo;
   uniform float raioSombra;
   uniform float raioSchwarzschild;
@@ -92,7 +93,8 @@ export const SHADER_FRAGMENTO_BURACO_NEGRO = /* glsl */ `
 
     vec3 p = ro + rd * tEntrada;
     vec3 v = rd;
-    vec3 normalDisco = normalize(vec3(0.19, 1.0, -0.15));
+    // Alinha o disco de acreção ao mesmo plano equatorial das estrelas.
+    vec3 normalDisco = normalize(vec3(0.0, 1.0, 0.0));
     vec3 eixoU = normalize(cross(normalDisco, vec3(0.0, 0.0, 1.0)));
     vec3 eixoW = normalize(cross(normalDisco, eixoU));
 
@@ -206,6 +208,7 @@ export const SHADER_FRAGMENTO_BURACO_NEGRO = /* glsl */ `
 
     vec3 corSaida = luzAcumulada + luzAnelAparente * transmitancia;
     if (!capturado) corSaida += (luzHorizonte * bordaSuave + brilhoLente + estrelasCurvadas) * transmitancia;
+    corSaida *= 1.0 + destaque * 0.16;
     float opacidade = capturado ? 1.0 : clamp(1.0 - transmitancia + anelFotons * 0.50 * bordaSuave + pesoLente * 0.22, 0.0, 1.0);
     if (opacidade < 0.003 && max(corSaida.r, max(corSaida.g, corSaida.b)) < 0.003) discard;
 

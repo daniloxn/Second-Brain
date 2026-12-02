@@ -1,8 +1,7 @@
-// Cartão discreto exibido quando o usuário seleciona uma estrela, mini planeta ou supernova no 3D.
-// Mostra classificação celeste, pasta, lista uniforme de conexões e ação direta para ler a nota.
+// Cartão discreto exibido quando o usuário seleciona uma estrela no universo 3D.
+// Mostra quantidade de ligações, pasta, conexões diretas e ação para ler a nota.
 
 import { ArrowRight, ArrowUpRight, Folder, Sparkles, X } from "lucide-react";
-import { calcularLimiarDeHub, classificarCorpoCeleste, type FormaCeleste } from "./aparenciaDoUniverso";
 import type { GrafoDoCofre } from "./contratoGrafo";
 
 interface Props {
@@ -13,13 +12,7 @@ interface Props {
   aoFechar: () => void;
 }
 
-const NOME_DA_FORMA: Record<FormaCeleste, string> = {
-  estrela: "Estrela",
-  planeta: "Mini planeta",
-  supernova: "Supernova",
-};
-
-/** Apresenta detalhes organizados do corpo celeste selecionado sem bloquear o cenário. */
+/** Apresenta detalhes organizados da estrela selecionada sem bloquear o cenário. */
 export function CartaoDaEstrelaSelecionada({
   grafo,
   indiceSelecionado,
@@ -29,9 +22,6 @@ export function CartaoDaEstrelaSelecionada({
 }: Props) {
   const no = grafo.nos[indiceSelecionado];
   if (!no) return null;
-
-  const limiarHub = calcularLimiarDeHub(grafo.nos);
-  const forma = classificarCorpoCeleste(no, limiarHub);
 
   const vizinhos = new Set<number>();
   for (const ligacao of grafo.ligacoes) {
@@ -43,9 +33,9 @@ export function CartaoDaEstrelaSelecionada({
   return (
     <aside className="universo-cartao-estrela" aria-label={`Nota selecionada: ${no.nome}`}>
       <div className="universo-cartao-topo">
-        <span className={`universo-cartao-selo universo-selo-${forma}`}>
+        <span className="universo-cartao-selo">
           <Sparkles size={11} aria-hidden="true" />
-          <span>{NOME_DA_FORMA[forma]}</span>
+          <span>Estrela</span>
           <span aria-hidden="true">·</span>
           <span>
             {no.conexoes} {no.conexoes === 1 ? "ligação" : "ligações"}

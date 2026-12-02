@@ -6,7 +6,8 @@ import {
 import type { VolumeDaGalaxia } from "./contratoGrafo";
 
 const SEGMENTOS_POR_RASTRO = 72;
-const INCLINACOES = [0.83, 1.06, 0.72, 1.36, 0.97, 0.62, 1.2, 0.78, 1.12];
+// Todos os rastros orbitam no mesmo plano equatorial das estrelas.
+const INCLINACOES = [0, 0, 0, 0, 0, 0, 0, 0, 0];
 
 const MOVIMENTO_ORBITAL = /* glsl */ `
   attribute vec3 tangente;

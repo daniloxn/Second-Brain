@@ -1,5 +1,5 @@
 // Buraco negro central em 3D com esfera oclusora do horizonte de eventos e campo de lente gravitacional.
-// Respeita o raio do núcleo enviado pelo backend para não sobrepor nenhuma estrela de nota.
+// Respeita o raio do núcleo enviado pelo backend e fornece destaque visual quando focado como Home.
 
 import { BackSide, Mesh, MeshBasicMaterial, NormalBlending, ShaderMaterial, SphereGeometry, type Object3D } from "three";
 import { SHADER_FRAGMENTO_BURACO_NEGRO, SHADER_VERTICE_BURACO_NEGRO } from "./buracoNegroShader";
@@ -8,6 +8,7 @@ import { criarPoeiraDeAcrecao3D } from "./poeiraDeAcrecao3D";
 
 export interface BuracoNegro3D {
   objetos: Object3D[];
+  definirDestaque: (ativo: boolean) => void;
   animar: (tempoEmSegundos: number) => void;
   destruir: () => void;
 }
@@ -15,7 +16,9 @@ export interface BuracoNegro3D {
 const RAIO_SCHWARZSCHILD = 2.42;
 const RAIO_CAMPO_GRAVITACIONAL = 21.2;
 /** Sombra aparente (~2.598 * Rs): oculta estrelas atrás do horizonte sem vazar bordas. */
-const RAIO_ESFERA_OCLUSORA = 6.05;
+export const RAIO_ESFERA_OCLUSORA = 6.05;
+/** Cobre a sombra e o anel brilhante de fótons para tornar o clique em Home natural. */
+export const RAIO_CLIQUE_BURACO_NEGRO = 11.5;
 
 /** Constrói o buraco negro relativístico no centro da galáxia. */
 export function criarBuracoNegro3D(volume: VolumeDaGalaxia): BuracoNegro3D {
@@ -31,6 +34,7 @@ export function criarBuracoNegro3D(volume: VolumeDaGalaxia): BuracoNegro3D {
   const materialCampo = new ShaderMaterial({
     uniforms: {
       tempo: { value: 0 },
+      destaque: { value: 0 },
       raioCampo: { value: raioCampo },
       raioSombra: { value: RAIO_ESFERA_OCLUSORA },
       raioSchwarzschild: { value: RAIO_SCHWARZSCHILD },
@@ -53,6 +57,9 @@ export function criarBuracoNegro3D(volume: VolumeDaGalaxia): BuracoNegro3D {
 
   return {
     objetos: [esferaOclusora, campoGravitacional, poeira.pontosDaPoeira],
+    definirDestaque(ativo) {
+      materialCampo.uniforms.destaque.value = ativo ? 1 : 0;
+    },
     animar(tempoEmSegundos) {
       materialCampo.uniforms.tempo.value = tempoEmSegundos;
       poeira.animar(tempoEmSegundos);

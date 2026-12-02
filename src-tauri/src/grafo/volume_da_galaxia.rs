@@ -1,6 +1,6 @@
-//! A forma da galáxia: um disco achatado e mais grosso no meio, com um núcleo vazio no centro
+//! A forma da galáxia: um disco plano no plano x-z, com um núcleo vazio no centro
 //! (o buraco negro "Home"). Diz onde cada constelação (pasta) começa e mantém qualquer ponto
-//! dentro do disco e fora do núcleo. Não simula forças: isso é do layout. Função pura.
+//! dentro do plano do disco e fora do núcleo. Não simula forças: isso é do layout. Função pura.
 
 use super::contrato::VolumeDaGalaxia;
 
@@ -10,8 +10,8 @@ pub(crate) type Ponto = [f32; 3];
 /// Raio do disco da galáxia.
 const RAIO_DA_GALAXIA: f32 = 130.0;
 
-/// Metade da espessura do disco no centro. Ela diminui até zero na borda (formato de lente).
-const SEMI_ESPESSURA_NO_CENTRO: f32 = 28.0;
+/// Metade da espessura do disco no centro. Zero mantém todas as estrelas no mesmo plano orbital.
+const SEMI_ESPESSURA_NO_CENTRO: f32 = 0.0;
 
 /// Raio do núcleo: nenhuma estrela entra nele. A tela desenha o buraco negro ali.
 const RAIO_DO_NUCLEO: f32 = 20.0;
@@ -27,8 +27,8 @@ const FRACAO_USAVEL_DO_RAIO: f32 = 0.92;
 const FRACAO_DO_RAIO_DA_PRIMEIRA_ANCORA: f32 = 0.38;
 const FRACAO_DO_RAIO_DA_ULTIMA_ANCORA: f32 = 0.78;
 
-/// Altura (eixo y) que separa constelações vizinhas na lista, para o desenho não ficar plano.
-const DESNIVEL_ENTRE_ANCORAS: f32 = 7.0;
+/// Sem desnível vertical entre constelações para todas orbitarem no mesmo eixo.
+const DESNIVEL_ENTRE_ANCORAS: f32 = 0.0;
 
 /// Ângulo dourado em radianos. Espalha as constelações em espiral, sem se alinharem.
 const ANGULO_DOURADO: f32 = 2.399_963;
@@ -125,14 +125,14 @@ mod testes {
 
     #[test]
     fn ponto_ja_dentro_nao_se_move() {
-        let ponto = [60.0, 3.0, -40.0];
+        let ponto = [60.0, 0.0, -40.0];
         assert_eq!(manter_na_galaxia(ponto), ponto);
     }
 
     #[test]
-    fn a_espessura_cai_do_centro_para_a_borda() {
-        assert!(semi_espessura_a(0.0) > semi_espessura_a(RAIO_DA_GALAXIA / 2.0));
-        assert!(semi_espessura_a(RAIO_DA_GALAXIA / 2.0) > semi_espessura_a(RAIO_DA_GALAXIA));
+    fn todas_as_estrelas_ficam_no_mesmo_plano_orbital() {
+        assert_eq!(semi_espessura_a(0.0), 0.0);
+        assert_eq!(semi_espessura_a(RAIO_DA_GALAXIA / 2.0), 0.0);
         assert_eq!(semi_espessura_a(RAIO_DA_GALAXIA * 2.0), 0.0);
     }
 
@@ -163,9 +163,8 @@ mod testes {
         assert!(esta_dentro_da_galaxia([volume.raio, 0.0, 0.0]));
         assert!(!esta_dentro_da_galaxia([volume.raio + 1.0, 0.0, 0.0]));
         assert!(!esta_dentro_da_galaxia([volume.raio_do_nucleo - 1.0, 0.0, 0.0]));
-        // O disco é uma lente: no centro tem a espessura total, mas na borda do núcleo já é um pouco mais fino.
-        assert!(esta_dentro_da_galaxia([0.0, volume.semi_espessura - 1.0, volume.raio_do_nucleo]));
-        assert!(!esta_dentro_da_galaxia([0.0, volume.semi_espessura + 1.0, volume.raio_do_nucleo]));
+        assert!(esta_dentro_da_galaxia([0.0, 0.0, volume.raio_do_nucleo]));
+        assert!(!esta_dentro_da_galaxia([0.0, 1.0, volume.raio_do_nucleo]));
     }
 
     #[test]

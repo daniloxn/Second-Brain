@@ -3,8 +3,6 @@
 
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Points, ShaderMaterial } from "three";
 import {
-  calcularLimiarDeHub,
-  classificarCorpoCeleste,
   corDaEstrela,
   tamanhoDaEstrela,
   type PaletaEstelar,
@@ -56,7 +54,7 @@ const SHADER_VERTICE_ESTRELAS = /* glsl */ `
     }
     float escalaTamanho = destaque > 1.5 ? 1.65 : (destaque > 0.5 ? 1.32 : (destaque < -0.5 ? 0.72 : 1.25));
     float tamanhoProjetado = tamanho * escalaTamanho * razaoPixel * (250.0 / max(-mv.z, 18.0));
-    gl_PointSize = clamp(tamanhoProjetado, 5.0, 108.0);
+    gl_PointSize = clamp(tamanhoProjetado, 5.0, 124.0);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -101,15 +99,12 @@ export function criarEstrelas3D(grafo: GrafoDoCofre, paleta: PaletaEstelar): Est
   const destaques = new Float32Array(quantidade);
   const pesos = new Float32Array(quantidade);
 
-  const limiarHub = calcularLimiarDeHub(grafo.nos);
-
   grafo.nos.forEach((no, indice) => {
-    const forma = classificarCorpoCeleste(no, limiarHub);
     posicoes.set(no.posicao, indice * 3);
     cores.set(corDaEstrela(no, paleta).toArray(), indice * 3);
-    tamanhos[indice] = tamanhoDaEstrela(no, forma);
+    tamanhos[indice] = tamanhoDaEstrela(no);
     fases[indice] = ((indice * 1.6180339) % 1) * Math.PI * 2;
-    pesos[indice] = Math.min(1, no.conexoes / 8);
+    pesos[indice] = Math.min(1, no.conexoes / 10);
   });
 
   const geometria = new BufferGeometry();

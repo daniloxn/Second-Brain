@@ -1,4 +1,4 @@
-// Seletor de cores para personalizar arquivos, pastas e estrelas/planetas no universo 3D.
+// Seletor de cores para personalizar arquivos, pastas e estrelas no universo 3D.
 // Não persiste sozinho; chama `aoEscolherCor` com hexadecimal #RRGGBB ou null para padrão.
 
 import { Ban } from "lucide-react";

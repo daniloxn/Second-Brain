@@ -616,7 +616,7 @@
   border-radius: 4px;
 }
 
-/* ---------- Títulos flutuantes acima de planetas e estrelas (tecla T) ---------- */
+/* ---------- Títulos flutuantes acima do centro Home e das estrelas (tecla T) ---------- */
 
 .universo-rotulos {
   position: absolute;
@@ -655,14 +655,9 @@
   will-change: transform, opacity;
 }
 
-.universo-rotulo-planeta {
-  color: #dcecff;
-  border-color: rgba(130, 186, 242, 0.28);
-}
-
-.universo-rotulo-supernova {
+.universo-rotulo-home {
   color: var(--universo-luz);
-  border-color: rgba(231, 189, 138, 0.34);
+  border-color: rgba(231, 189, 138, 0.36);
 }
 
 /* ---------- Dica ao passar o mouse e cartão da estrela selecionada ---------- */
@@ -727,18 +722,6 @@
   background: rgba(169, 199, 232, 0.09);
   border: 1px solid rgba(169, 199, 232, 0.2);
   border-radius: 999px;
-}
-
-.universo-selo-supernova {
-  color: var(--universo-luz);
-  background: rgba(231, 189, 138, 0.12);
-  border-color: rgba(231, 189, 138, 0.28);
-}
-
-.universo-selo-planeta {
-  color: #cfe4ff;
-  background: rgba(116, 179, 238, 0.11);
-  border-color: rgba(116, 179, 238, 0.24);
 }
 
 .universo-cartao-identidade {

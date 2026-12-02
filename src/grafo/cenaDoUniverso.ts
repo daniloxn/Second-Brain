@@ -18,7 +18,6 @@ import { criarPaletaEstelar } from "./aparenciaDoUniverso";
 import { criarBuracoNegro3D } from "./buracoNegro3D";
 import { criarCameraDoUniverso, type VistaDoUniverso } from "./cameraDoUniverso";
 import type { GrafoDoCofre } from "./contratoGrafo";
-import { criarCorposCelestes3D } from "./corposCelestes3D";
 import { criarCosmosFundo3D } from "./cosmosFundo3D";
 import { criarEspacoTempo3D } from "./espacoTempo3D";
 import { criarEstrelas3D } from "./estrelas3D";
@@ -88,14 +87,13 @@ export function criarCenaDoUniverso(
   const buracoNegro = criarBuracoNegro3D(grafo.volume);
   const espacoTempo = criarEspacoTempo3D(grafo.volume);
   const estrelas = criarEstrelas3D(grafo, paleta);
-  const corposCelestes = criarCorposCelestes3D(grafo);
   const ligacoes = criarLigacoes3D(grafo);
   const rastrosOrbitais = criarRastrosOrbitais3D(grafo.volume);
   const rotulos = criarRotulosDoUniverso(recipiente, grafo);
 
   // A mesma transformação mantém o desenho, os títulos e a seleção alinhados.
   const constelacoes = new Group();
-  constelacoes.add(ligacoes.linhasDasLigacoes, estrelas.pontosDasEstrelas, corposCelestes.grupo);
+  constelacoes.add(ligacoes.linhasDasLigacoes, estrelas.pontosDasEstrelas);
   cena.add(
     ...cosmos.objetos,
     ...buracoNegro.objetos,
@@ -116,12 +114,11 @@ export function criarCenaDoUniverso(
   let indiceSelecionado: number | null = null;
   let indiceSobPonteiro: number | null = null;
 
-  /** Aplica o mesmo destaque às estrelas, aos planetas e às ligações reais. */
+  /** Aplica o mesmo destaque às estrelas e às ligações reais. */
   function sincronizarDestaques() {
     const ativo = indiceSobPonteiro ?? indiceSelecionado;
     const vizinhos = ativo !== null ? mapaDeVizinhos[ativo] : new Set<number>();
     estrelas.atualizarDestaques(ativo, vizinhos, buscaAtiva, indicesEncontrados);
-    corposCelestes.atualizarDestaques(ativo, vizinhos, buscaAtiva, indicesEncontrados);
     ligacoes.atualizarDestaques(ativo, buscaAtiva, indicesEncontrados);
   }
 
@@ -145,15 +142,16 @@ export function criarCenaDoUniverso(
     tela,
     camera,
     estrelas,
-    corposCelestes,
     estaNavegando: navegacao.estaNavegando,
     ouvintes: {
-      aoPassarSobreEstrela(indice, x, y) {
-        if (indice !== indiceSobPonteiro) {
-          indiceSobPonteiro = indice;
+      aoPassarSobreAlvo(alvo, x, y) {
+        const novoIndice = alvo?.tipo === "estrela" ? alvo.indice : null;
+        if (novoIndice !== indiceSobPonteiro) {
+          indiceSobPonteiro = novoIndice;
           sincronizarDestaques();
         }
-        ouvintes.aoPassarSobreEstrela(indice, x, y);
+        buracoNegro.definirDestaque(alvo?.tipo === "buraco-negro");
+        ouvintes.aoPassarSobreAlvo(alvo, x, y);
       },
       aoSelecionarEstrela(indice) {
         indiceSelecionado = indice;
@@ -161,6 +159,7 @@ export function criarCenaDoUniverso(
         ouvintes.aoSelecionarEstrela(indice);
       },
       aoAbrirEstrela: ouvintes.aoAbrirEstrela,
+      aoAbrirHome: ouvintes.aoAbrirHome,
     },
   });
 
@@ -176,7 +175,8 @@ export function criarCenaDoUniverso(
     const delta = Math.min((agora - quadroAnterior) / 1000, 0.05);
     quadroAnterior = agora;
     if (!pausado) tempoAnimacao += delta;
-    const interagindoComCena = navegacao.estaNavegando() || navegacao.estaEmTransicao()
+    // Mantém a órbita ativa ao girar a câmera; pausa apenas no foco automático, hover ou seleção de estrela.
+    const interagindoComCena = navegacao.estaEmTransicao()
       || indiceSobPonteiro !== null || indiceSelecionado !== null;
     if (!pausado && !interagindoComCena) {
       tempoOrbita += delta;
@@ -188,7 +188,6 @@ export function criarCenaDoUniverso(
     buracoNegro.animar(tempoAnimacao);
     espacoTempo.animar(tempoAnimacao);
     estrelas.animar(tempoAnimacao);
-    corposCelestes.animar(tempoAnimacao);
     ligacoes.animar(tempoAnimacao);
     rastrosOrbitais.animar(tempoOrbita);
     compositor.render();
@@ -209,7 +208,6 @@ export function criarCenaDoUniverso(
     definirTitulosVisiveis: (visivel) => rotulos.definirVisivel(visivel),
     atualizarCores(coresPersonalizadas) {
       estrelas.atualizarCores(coresPersonalizadas);
-      corposCelestes.atualizarCores(coresPersonalizadas);
     },
     aplicarFiltroDeBusca(termo, selecionado) {
       const textoLimpo = termo.trim().toLocaleLowerCase();
@@ -237,7 +235,6 @@ export function criarCenaDoUniverso(
       buracoNegro.destruir();
       espacoTempo.destruir();
       estrelas.destruir();
-      corposCelestes.destruir();
       ligacoes.destruir();
       rastrosOrbitais.destruir();
       rotulos.destruir();

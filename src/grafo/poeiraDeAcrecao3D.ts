@@ -15,7 +15,7 @@ const VERTICE_POEIRA = /* glsl */ `
     float angulo = orbitaDoGrao.y + tempo * 0.65 * pow(12.0 / raio, 1.5);
     float x = raio * cos(angulo);
     float z = raio * sin(angulo);
-    vec3 posicao = vec3(x, orbitaDoGrao.z - x * 0.19 + z * 0.15, z);
+    vec3 posicao = vec3(x, orbitaDoGrao.z, z);
     vec4 naVista = modelViewMatrix * vec4(posicao, 1.0);
     gl_Position = projectionMatrix * naVista;
     gl_PointSize = razaoPixel * clamp((1.6 + brilhoDoGrao * 2.6) * 177.0 / max(-naVista.z, 16.0), 1.4, 8.5);
@@ -41,7 +41,7 @@ export function criarPoeiraDeAcrecao3D() {
   for (let indice = 0; indice < QUANTIDADE_DE_GRAOS; indice++) {
     const raio = 9.8 + 24 * Math.pow((indice * 0.754877666) % 1, 0.75);
     const angulo = indice * 2.399963;
-    const altura = ((indice * 0.569840291) % 1 - 0.5) * (2 + (raio - 9.8) * 0.9);
+    const altura = ((indice * 0.569840291) % 1 - 0.5) * 0.9;
     orbitasDosGraos.set([raio, angulo, altura], indice * 3);
     brilhosDosGraos[indice] = 0.10 + 0.90 * Math.pow((indice * 0.438447187) % 1, 4);
   }

@@ -70,11 +70,10 @@ fn posicao_inicial(semente: u64, ancora: Ponto, quantidade_de_grupos: usize) -> 
     if quantidade_de_grupos <= 1 {
         let angulo = proximo_numero_entre_zero_e_um(&mut estado) * std::f32::consts::TAU;
         let raio = 36.0 + proximo_numero_entre_zero_e_um(&mut estado) * 74.0;
-        let altura = (proximo_numero_entre_zero_e_um(&mut estado) - 0.5) * 34.0;
-        return [angulo.cos() * raio, altura, angulo.sin() * raio];
+        return [angulo.cos() * raio, 0.0, angulo.sin() * raio];
     }
     let mut proximo_desvio = || (proximo_numero_entre_zero_e_um(&mut estado) - 0.5) * ESPALHAMENTO_INICIAL;
-    [ancora[0] + proximo_desvio(), ancora[1] + proximo_desvio() * 0.65, ancora[2] + proximo_desvio()]
+    [ancora[0] + proximo_desvio(), 0.0, ancora[2] + proximo_desvio()]
 }
 
 /// Gerador SplitMix64: número entre 0 e 1 a partir de um estado que avança a cada chamada.
@@ -128,7 +127,7 @@ fn aplicar_equilibrio_em_anel(posicoes: &[Ponto], forcas: &mut [Ponto]) {
     for (posicao, forca) in posicoes.iter().zip(forcas.iter_mut()) {
         let distancia_eixo = posicao[0].hypot(posicao[2]).max(0.01);
         let ajuste_radial = (RAIO_MEDIO_ORBITAL - distancia_eixo) * 0.012 / distancia_eixo;
-        *forca = somar(*forca, [posicao[0] * ajuste_radial, -posicao[1] * 0.008, posicao[2] * ajuste_radial]);
+        *forca = somar(*forca, [posicao[0] * ajuste_radial, 0.0, posicao[2] * ajuste_radial]);
     }
 }
 
