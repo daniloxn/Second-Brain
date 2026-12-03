@@ -29,6 +29,7 @@ import { criarNota, type MetadadosDasNotas, type NotaIndice } from "../notas/cha
 import { ListaDeNotas } from "../notas/ListaDeNotas";
 import { ModalHistoricoDaNota } from "../notas/ModalHistoricoDaNota";
 import { NotaAberta } from "../notas/NotaAberta";
+import { useFechamentoAnimado } from "./useFechamentoAnimado";
 import { useJanelaFlutuante, type DirecaoRedimensionamento } from "./useJanelaFlutuante";
 
 const ALCAS_REDIMENSIONAMENTO: Array<{ direcao: DirecaoRedimensionamento; rotulo: string }> = [
@@ -88,6 +89,7 @@ export function PainelSobrepostoDoUniverso({
   aoAlternarMarcador,
   aoDefinirCor,
 }: Props) {
+  const { fechando, fecharComAnimacao } = useFechamentoAnimado(aoFechar);
   const [pedidoDeOperacao, setPedidoDeOperacao] = useState<PedidoDeOperacao | null>(null);
   const [historicoAlvo, setHistoricoAlvo] = useState<{ caminho: string; nome: string } | null>(null);
   const [chaveRecargaNota, setChaveRecargaNota] = useState(0);
@@ -136,11 +138,11 @@ export function PainelSobrepostoDoUniverso({
 
   useEffect(() => {
     function aoTeclar(evento: KeyboardEvent) {
-      if (evento.key === "Escape" && !pedidoDeOperacao && !historicoAlvo) aoFechar();
+      if (evento.key === "Escape" && !pedidoDeOperacao && !historicoAlvo) fecharComAnimacao();
     }
     window.addEventListener("keydown", aoTeclar);
     return () => window.removeEventListener("keydown", aoTeclar);
-  }, [aoFechar, pedidoDeOperacao, historicoAlvo]);
+  }, [fecharComAnimacao, pedidoDeOperacao, historicoAlvo]);
 
   const marcadoresSet = new Set(metadados.marcadores);
 
@@ -223,7 +225,7 @@ export function PainelSobrepostoDoUniverso({
       aria-label={tituloDaJanela}
     >
       <section
-        className={`universo-sobreposicao ${interagindo ? "universo-sobreposicao-arrastando" : ""}`}
+        className={`universo-sobreposicao ${interagindo ? "universo-sobreposicao-arrastando" : ""} ${fechando ? "universo-sobreposicao-fechando" : ""}`}
         style={estiloJanela}
         role="dialog"
         aria-modal="false"
@@ -310,7 +312,7 @@ export function PainelSobrepostoDoUniverso({
               className="universo-sobreposicao-fechar"
               aria-label="Voltar ao universo"
               title="Voltar ao universo (Esc)"
-              onClick={aoFechar}
+              onClick={fecharComAnimacao}
             >
               <X size={17} aria-hidden="true" />
             </button>

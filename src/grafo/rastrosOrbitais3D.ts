@@ -3,6 +3,7 @@
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Group, LineSegments, Points, ShaderMaterial,
 } from "three";
+import { razaoDePixelDoUniverso } from "./aparenciaDoUniverso";
 import type { VolumeDaGalaxia } from "./contratoGrafo";
 
 const SEGMENTOS_POR_RASTRO = 72;
@@ -122,7 +123,7 @@ export function criarRastrosOrbitais3D(volume: VolumeDaGalaxia) {
     blending: AdditiveBlending,
   });
   const materialPontas = new ShaderMaterial({
-    uniforms: { tempoOrbita, razaoPixel: { value: Math.min(window.devicePixelRatio || 1, 2) } },
+    uniforms: { tempoOrbita, razaoPixel: { value: razaoDePixelDoUniverso() } },
     vertexShader: VERTICE_ESTRELA_ORBITAL,
     fragmentShader: FRAGMENTO_ESTRELA_ORBITAL,
     transparent: true,

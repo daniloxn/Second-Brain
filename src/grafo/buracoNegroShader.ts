@@ -52,10 +52,11 @@ export const SHADER_FRAGMENTO_BURACO_NEGRO = /* glsl */ `
     return mix(nxy0, nxy1, f.z);
   }
 
+  // Três oitavas: a quarta somava só 1/16 da amplitude e custava um quarto do ruído por passo da marcha.
   float fbm3D(vec3 p) {
     float soma = 0.0;
     float amp = 0.5;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       soma += amp * ruido3D(p);
       p = p * 2.09 + vec3(13.1, 7.7, 5.3);
       amp *= 0.5;

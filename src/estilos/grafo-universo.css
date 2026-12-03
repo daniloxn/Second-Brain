@@ -17,7 +17,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: rgba(14, 14, 15, 0.9);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
 }
 
 .universo-aviso-desfazer {
@@ -31,7 +31,7 @@
   background: rgba(18, 20, 28, 0.9);
   border: 1px solid rgba(169, 199, 232, 0.34);
   border-radius: 999px;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
   transform: translateX(-50%);
   pointer-events: none;
@@ -95,7 +95,7 @@
   background: rgba(12, 13, 18, 0.74);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-md);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
   transform: translateX(-50%);
 }
 
@@ -134,8 +134,60 @@
   background: rgba(13, 14, 19, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 16px;
-  backdrop-filter: blur(26px) saturate(135%);
+  backdrop-filter: blur(10px);
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.74);
+}
+
+/* Entrada da janela e do conteúdo. Só usa transform e opacity, porque left/top/width/height
+   pertencem ao arraste e ao redimensionamento. O movimento reduzido é desligado em responsivo.css. */
+.universo-sobreposicao {
+  animation: universo-sobreposicao-entrar 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* A troca de aba remonta a área de arquivos; a troca de nota remonta o filho do conteúdo (chave por caminho). */
+.universo-sobreposicao-arquivos,
+.universo-sobreposicao-conteudo > * {
+  animation: universo-conteudo-entrar 220ms ease-out both;
+}
+
+/* Saída: a duração precisa ser igual a DURACAO_DA_SAIDA_MS em useFechamentoAnimado.ts.
+   Sem cliques durante a saída, para não agir sobre um painel que já está indo embora. */
+.universo-sobreposicao.universo-sobreposicao-fechando {
+  animation: universo-sobreposicao-sair 200ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+
+@keyframes universo-sobreposicao-sair {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes universo-sobreposicao-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes universo-conteudo-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .universo-sobreposicao-arrastando {
@@ -433,7 +485,7 @@
   background: rgba(16, 17, 22, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 12px;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
   cursor: pointer;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
   transition: background-color var(--dur-rapido), border-color var(--dur-rapido), transform var(--dur-rapido);
@@ -452,7 +504,7 @@
   background: rgba(16, 17, 22, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(10px);
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
 }
 
@@ -675,7 +727,7 @@
   background: rgba(14, 15, 20, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 9px;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
   pointer-events: none;
 }
 
@@ -697,7 +749,7 @@
   background: rgba(13, 14, 20, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 16px;
-  backdrop-filter: blur(24px) saturate(135%);
+  backdrop-filter: blur(10px);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 

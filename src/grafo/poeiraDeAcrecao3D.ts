@@ -1,6 +1,7 @@
 // Desenha a poeira que circunda o disco de acreção, fora da malha do horizonte de eventos.
 
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial } from "three";
+import { razaoDePixelDoUniverso } from "./aparenciaDoUniverso";
 
 const QUANTIDADE_DE_GRAOS = 2100;
 const VERTICE_POEIRA = /* glsl */ `
@@ -53,7 +54,7 @@ export function criarPoeiraDeAcrecao3D() {
   const materialDaPoeira = new ShaderMaterial({
     uniforms: {
       tempo: { value: 0 },
-      razaoPixel: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      razaoPixel: { value: razaoDePixelDoUniverso() },
     },
     vertexShader: VERTICE_POEIRA,
     fragmentShader: FRAGMENTO_POEIRA,

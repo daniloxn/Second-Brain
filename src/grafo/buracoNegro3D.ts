@@ -1,8 +1,19 @@
 // Buraco negro central em 3D com esfera oclusora do horizonte de eventos e campo de lente gravitacional.
 // Respeita o raio do núcleo enviado pelo backend e fornece destaque visual quando focado como Home.
 
-import { BackSide, Mesh, MeshBasicMaterial, NormalBlending, ShaderMaterial, SphereGeometry, type Object3D } from "three";
+import {
+  BackSide,
+  Mesh,
+  MeshBasicMaterial,
+  NormalBlending,
+  ShaderMaterial,
+  SphereGeometry,
+  type Camera,
+  type Object3D,
+  type WebGLRenderer,
+} from "three";
 import { SHADER_FRAGMENTO_BURACO_NEGRO, SHADER_VERTICE_BURACO_NEGRO } from "./buracoNegroShader";
+import { criarCampoGravitacionalReduzido } from "./campoGravitacionalReduzido";
 import type { VolumeDaGalaxia } from "./contratoGrafo";
 import { criarPoeiraDeAcrecao3D } from "./poeiraDeAcrecao3D";
 
@@ -10,6 +21,10 @@ export interface BuracoNegro3D {
   objetos: Object3D[];
   definirDestaque: (ativo: boolean) => void;
   animar: (tempoEmSegundos: number) => void;
+  /** Precisa rodar antes do render principal de cada quadro, com a mesma câmera. */
+  renderizarCampo: (renderizador: WebGLRenderer, camera: Camera) => void;
+  /** Recebe o tamanho do buffer de desenho em pixels físicos. */
+  redimensionar: (larguraEmPixels: number, alturaEmPixels: number) => void;
   destruir: () => void;
 }
 
@@ -53,10 +68,12 @@ export function criarBuracoNegro3D(volume: VolumeDaGalaxia): BuracoNegro3D {
   const campoGravitacional = new Mesh(geometriaCampo, materialCampo);
   campoGravitacional.renderOrder = 1;
   campoGravitacional.frustumCulled = false;
+  // O campo sai da cena principal: ele é desenhado em resolução reduzida e entra pelo quadro de tela cheia.
+  const campoReduzido = criarCampoGravitacionalReduzido(campoGravitacional);
   const poeira = criarPoeiraDeAcrecao3D();
 
   return {
-    objetos: [esferaOclusora, campoGravitacional, poeira.pontosDaPoeira],
+    objetos: [esferaOclusora, campoReduzido.quadroNaCena, poeira.pontosDaPoeira],
     definirDestaque(ativo) {
       materialCampo.uniforms.destaque.value = ativo ? 1 : 0;
     },
@@ -64,11 +81,14 @@ export function criarBuracoNegro3D(volume: VolumeDaGalaxia): BuracoNegro3D {
       materialCampo.uniforms.tempo.value = tempoEmSegundos;
       poeira.animar(tempoEmSegundos);
     },
+    renderizarCampo: campoReduzido.renderizarCampo,
+    redimensionar: campoReduzido.redimensionar,
     destruir() {
       geometriaOclusora.dispose();
       materialOclusor.dispose();
       geometriaCampo.dispose();
       materialCampo.dispose();
+      campoReduzido.destruir();
       poeira.destruir();
     },
   };

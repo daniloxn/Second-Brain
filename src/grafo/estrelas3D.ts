@@ -6,6 +6,7 @@ import {
   corDaEstrela,
   tamanhoDaEstrela,
   type PaletaEstelar,
+  razaoDePixelDoUniverso,
 } from "./aparenciaDoUniverso";
 import type { GrafoDoCofre } from "./contratoGrafo";
 
@@ -120,7 +121,7 @@ export function criarEstrelas3D(grafo: GrafoDoCofre, paleta: PaletaEstelar): Est
   const material = new ShaderMaterial({
     uniforms: {
       tempo: { value: 0 },
-      razaoPixel: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      razaoPixel: { value: razaoDePixelDoUniverso() },
     },
     vertexShader: SHADER_VERTICE_ESTRELAS,
     fragmentShader: SHADER_FRAGMENTO_ESTRELAS,

@@ -14,6 +14,9 @@ const CORES_ESTELARES_DAS_CONSTELACOES = [
   "#a9c7e8",
 ];
 
+/** Acima disso o custo por pixel cresce mais que o ganho de nitidez em telas com escala alta. */
+const RAZAO_DE_PIXEL_MAXIMA_DO_UNIVERSO = 1.5;
+
 const COR_ESTRELA_PADRAO = "#c7dcf5";
 const TAMANHO_BASE_DA_ESTRELA = 4.4;
 const GANHO_POR_CONEXOES = 3.9;
@@ -38,4 +41,9 @@ export function corDaEstrela(no: NoDoGrafo, paleta: PaletaEstelar): Color {
 /** Calcula o tamanho aparente da estrela proporcional à quantidade de ligações da nota. */
 export function tamanhoDaEstrela(no: NoDoGrafo): number {
   return TAMANHO_BASE_DA_ESTRELA + Math.pow(no.conexoes, 0.75) * GANHO_POR_CONEXOES;
+}
+
+/** Densidade de pixels usada pelo renderizador e pelo tamanho dos pontos; os dois precisam ser iguais. */
+export function razaoDePixelDoUniverso(): number {
+  return Math.min(window.devicePixelRatio || 1, RAZAO_DE_PIXEL_MAXIMA_DO_UNIVERSO);
 }

@@ -1,19 +1,7 @@
-// Orquestra a cena WebGL 3D do universo: câmera livre em todas as dimensões, pós-processamento
-// com bloom realista, raycasting de estrelas e transição suave até notas buscadas.
+// Orquestra a cena WebGL 3D do universo: câmera livre em todas as dimensões, raycasting de estrelas
+// e transição suave até notas buscadas. O renderizador e o bloom ficam em renderizadorDoUniverso.ts.
 
-import {
-  ACESFilmicToneMapping,
-  Color,
-  Group,
-  Scene,
-  Vector2,
-  Vector3,
-  WebGLRenderer,
-} from "three";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { Color, Group, Quaternion, Scene, Vector3 } from "three";
 import { criarPaletaEstelar } from "./aparenciaDoUniverso";
 import { criarBuracoNegro3D } from "./buracoNegro3D";
 import { criarCameraDoUniverso, type VistaDoUniverso } from "./cameraDoUniverso";
@@ -24,6 +12,7 @@ import { criarEstrelas3D } from "./estrelas3D";
 import { criarLigacoes3D } from "./ligacoes3D";
 import { escutarPonteiroDoUniverso, type OuvintesDoUniverso } from "./ponteiroDoUniverso";
 import { criarRastrosOrbitais3D } from "./rastrosOrbitais3D";
+import { criarRenderizadorDoUniverso } from "./renderizadorDoUniverso";
 import { criarRotulosDoUniverso } from "./rotulosDoUniverso";
 
 export interface EstadoCameraUniverso extends VistaDoUniverso {
@@ -55,36 +44,27 @@ export function criarCenaDoUniverso(
 ): CenaDoUniverso {
   const largura = Math.max(recipiente.clientWidth, 1);
   const altura = Math.max(recipiente.clientHeight, 1);
-  const razaoPixel = Math.min(window.devicePixelRatio || 1, 2);
-
   const cena = new Scene();
   cena.background = new Color(getComputedStyle(recipiente).getPropertyValue("--universo-vazio").trim() || "#08090e");
+  const buracoNegro = criarBuracoNegro3D(grafo.volume);
 
-  const renderizador = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderizador.setPixelRatio(razaoPixel);
-  renderizador.setSize(largura, altura);
-  renderizador.toneMapping = ACESFilmicToneMapping;
-  renderizador.toneMappingExposure = 1.12;
-  recipiente.appendChild(renderizador.domElement);
-  const tela = renderizador.domElement;
+  const renderizador = criarRenderizadorDoUniverso({
+    cena,
+    largura,
+    altura,
+    desenharAntesDaCena: buracoNegro.renderizarCampo,
+    redimensionarAntesDaCena: buracoNegro.redimensionar,
+  });
+  const tela = renderizador.tela;
+  recipiente.appendChild(tela);
   const navegacao = criarCameraDoUniverso(tela, largura / altura, grafo.volume.raio, estadoInicial);
   const camera = navegacao.camera;
-
-  const compositor = new EffectComposer(renderizador);
-  compositor.setPixelRatio(razaoPixel);
-  compositor.setSize(largura, altura);
-  compositor.addPass(new RenderPass(cena, camera));
-  const bloom = new UnrealBloomPass(new Vector2(largura, altura), 0.28, 0.37, 0.7);
-  compositor.addPass(bloom);
-  const saidaDoCompositor = new OutputPass();
-  compositor.addPass(saidaDoCompositor);
 
   let pausado = estadoInicial ? estadoInicial.pausado : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const pastas = [...new Set(grafo.nos.map((no) => no.pasta))].sort();
   const paleta = criarPaletaEstelar(pastas);
   const cosmos = criarCosmosFundo3D(grafo.volume);
-  const buracoNegro = criarBuracoNegro3D(grafo.volume);
   const espacoTempo = criarEspacoTempo3D(grafo.volume);
   const estrelas = criarEstrelas3D(grafo, paleta);
   const ligacoes = criarLigacoes3D(grafo);
@@ -114,8 +94,20 @@ export function criarCenaDoUniverso(
   let indiceSelecionado: number | null = null;
   let indiceSobPonteiro: number | null = null;
 
+  // Com a órbita pausada a imagem só muda se a câmera ou algum destaque mudar; fora disso o quadro é pulado.
+  let precisaRedesenhar = true;
+  const posicaoDoUltimoDesenho = new Vector3();
+  const rotacaoDoUltimoDesenho = new Quaternion();
+
+  /** Indica se o quadro atual mostraria a mesma imagem do último desenho. */
+  function quadroIgualAoAnterior(): boolean {
+    return pausado && !precisaRedesenhar
+      && camera.position.equals(posicaoDoUltimoDesenho) && camera.quaternion.equals(rotacaoDoUltimoDesenho);
+  }
+
   /** Aplica o mesmo destaque às estrelas e às ligações reais. */
   function sincronizarDestaques() {
+    precisaRedesenhar = true;
     const ativo = indiceSobPonteiro ?? indiceSelecionado;
     const vizinhos = ativo !== null ? mapaDeVizinhos[ativo] : new Set<number>();
     estrelas.atualizarDestaques(ativo, vizinhos, buscaAtiva, indicesEncontrados);
@@ -133,8 +125,8 @@ export function criarCenaDoUniverso(
     const novaLargura = Math.max(recipiente.clientWidth, 1);
     const novaAltura = Math.max(recipiente.clientHeight, 1);
     navegacao.redimensionar(novaLargura / novaAltura);
-    renderizador.setSize(novaLargura, novaAltura);
-    compositor.setSize(novaLargura, novaAltura);
+    renderizador.redimensionar(novaLargura, novaAltura);
+    precisaRedesenhar = true;
   });
   observador.observe(recipiente);
 
@@ -151,6 +143,7 @@ export function criarCenaDoUniverso(
           sincronizarDestaques();
         }
         buracoNegro.definirDestaque(alvo?.tipo === "buraco-negro");
+        precisaRedesenhar = true;
         ouvintes.aoPassarSobreAlvo(alvo, x, y);
       },
       aoSelecionarEstrela(indice) {
@@ -184,13 +177,18 @@ export function criarCenaDoUniverso(
     constelacoes.rotation.y = tempoOrbita * 0.055;
 
     navegacao.atualizar(delta);
+    if (quadroIgualAoAnterior()) return;
+    precisaRedesenhar = false;
+    posicaoDoUltimoDesenho.copy(camera.position);
+    rotacaoDoUltimoDesenho.copy(camera.quaternion);
+
     cosmos.animar(tempoAnimacao);
     buracoNegro.animar(tempoAnimacao);
     espacoTempo.animar(tempoAnimacao);
     estrelas.animar(tempoAnimacao);
     ligacoes.animar(tempoAnimacao);
     rastrosOrbitais.animar(tempoOrbita);
-    compositor.render();
+    renderizador.desenhar(camera);
     rotulos.atualizar(camera, constelacoes.matrixWorld, recipiente.clientWidth, recipiente.clientHeight);
   }
   desenharQuadro();
@@ -202,12 +200,17 @@ export function criarCenaDoUniverso(
     focarEstrela,
     alternarPausa() {
       pausado = !pausado;
+      precisaRedesenhar = true;
       return pausado;
     },
     estaPausado: () => pausado,
-    definirTitulosVisiveis: (visivel) => rotulos.definirVisivel(visivel),
+    definirTitulosVisiveis(visivel) {
+      rotulos.definirVisivel(visivel);
+      precisaRedesenhar = true;
+    },
     atualizarCores(coresPersonalizadas) {
       estrelas.atualizarCores(coresPersonalizadas);
+      precisaRedesenhar = true;
     },
     aplicarFiltroDeBusca(termo, selecionado) {
       const textoLimpo = termo.trim().toLocaleLowerCase();
@@ -238,11 +241,7 @@ export function criarCenaDoUniverso(
       ligacoes.destruir();
       rastrosOrbitais.destruir();
       rotulos.destruir();
-      bloom.dispose();
-      saidaDoCompositor.dispose();
-      compositor.dispose();
-      renderizador.dispose();
-      tela.remove();
+      renderizador.destruir();
     },
   };
 }

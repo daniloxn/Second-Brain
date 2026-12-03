@@ -13,6 +13,7 @@ import {
   SpriteMaterial,
   type Object3D,
 } from "three";
+import { razaoDePixelDoUniverso } from "./aparenciaDoUniverso";
 import type { VolumeDaGalaxia } from "./contratoGrafo";
 
 export interface CosmosFundo3D {
@@ -146,7 +147,7 @@ export function criarCosmosFundo3D(volume: VolumeDaGalaxia): CosmosFundo3D {
   const materialEstrelas = new ShaderMaterial({
     uniforms: {
       tempo: { value: 0 },
-      razaoPixel: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      razaoPixel: { value: razaoDePixelDoUniverso() },
     },
     vertexShader: SHADER_VERTICE_ESTRELAS_FUNDO,
     fragmentShader: SHADER_FRAGMENTO_ESTRELAS_FUNDO,
